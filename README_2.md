@@ -2,6 +2,17 @@
 
 Source : CodeCrafters
 
+## TOC
+
+<!--TOC-->
+  - [Context](#context)
+  - [OSI Model](#osi-model)
+  - [TCP](#tcp)
+    - [TCP vs UDP](#tcp-vs-udp)
+  - [Port binding](#port-binding)
+  - [HTTP response](#http-response)
+<!--/TOC-->
+
 ## Context
 
 HTTP is the protocol that powers the web. 
@@ -62,4 +73,19 @@ Modern HTTP/3 uses QUIC, a protocol that runs on UDP but with added reliability.
 | **Reliability** | Guaranteed delivery and order | No guarantees — packets may be lost or arrive out of order |
 | **Speed** | Slower due to overhead | Faster, minimal overhead |
 | **Use Cases** | Web browsing, email, file transfer | DNS, VoIP, online gaming, live streaming |
+
+## Port binding
+
+Ports act as unique endpoints on a machine through which data can transit reliably.
+
+This allows many services to run in parallel with their specific data routed correctly.
+
+Servers listen on ports:
+
+```csharp
+TcpListener server = new TcpListener(IPAddress.Any, 4221);
+```
+
+## HTTP response
+
 
