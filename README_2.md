@@ -10,7 +10,7 @@ Source : CodeCrafters
   - [TCP](#tcp)
     - [TCP vs UDP](#tcp-vs-udp)
   - [Port binding](#port-binding)
-  - [HTTP response](#http-response)
+  - [Sockets](#sockets)
 <!--/TOC-->
 
 ## Context
@@ -86,6 +86,6 @@ Servers listen on ports:
 TcpListener server = new TcpListener(IPAddress.Any, 4221);
 ```
 
-## HTTP response
+## Sockets
 
 
