@@ -43,6 +43,8 @@ namespace codecrafters_http_server.src
         internal static byte[] TestTwo(IServer server)
         {
             string request = server.ReadRequest();
+            Console.WriteLine(request);
+
             string path = request.Split("\r\n")[1].Split('/')[1];
 
             string response = path == string.Empty
