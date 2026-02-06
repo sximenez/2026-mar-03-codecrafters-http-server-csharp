@@ -45,7 +45,7 @@ namespace codecrafters_http_server.src
             string request = server.ReadRequest();
             Console.WriteLine(request);
 
-            string path = request.Split("\r\n")[1].Split('/')[1];
+            string path = request.Split("//")[1].Split('/')[1];
 
             string response = path == string.Empty
                 ? "HTTP/1.1 200 OK\r\n\r\n"
