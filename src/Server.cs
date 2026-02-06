@@ -1,8 +1,9 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using codecrafters_http_server.src;
 
-//Server.TestTwo(new Server());
+Server.TestTwo(new Server());
 
 namespace codecrafters_http_server.src
 {
