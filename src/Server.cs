@@ -1,9 +1,8 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using codecrafters_http_server.src;
 
-Server.TestTwo(new Server());
+//Server.TestTwo(new Server());
 
 namespace codecrafters_http_server.src
 {
@@ -42,16 +41,21 @@ namespace codecrafters_http_server.src
 
         internal static byte[] TestTwo(IServer server)
         {
+            byte[] ok = Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\n\r\n");
+            byte[] badRequest = Encoding.UTF8.GetBytes("HTTP/1.1 404 Not Found\r\n\r\n");
+
             string request = server.ReadRequest();
             Console.WriteLine(request);
 
-            string path = request.Split("//")[1].Split('/')[1];
+            string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string[] target = lines[0].Split(' ');
+            string path = target[1];
 
-            string response = path == string.Empty
-                ? "HTTP/1.1 200 OK\r\n\r\n"
-                : "HTTP/1.1 404 Not Found\r\n\r\n";
+            byte[] response = path == "/"
+                ? ok
+                : badRequest;
 
-            return Encoding.UTF8.GetBytes(response);
+            return response;
         }
 
         private static void StopServer(Socket socket)
