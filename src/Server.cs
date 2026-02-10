@@ -86,6 +86,33 @@ namespace codecrafters_http_server.src
             }
         }
 
+        internal string ChallengeFour_ReadHeader(string request)
+        {
+            Console.WriteLine(request);
+
+            string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string[] target = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            string[] path = target[1].Split("/", StringSplitOptions.RemoveEmptyEntries);
+            if (path.Length == 0)
+            {
+                return $"{_ok}\r\n\r\n";
+            }
+            else if (path.Contains("echo"))
+            {
+                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {path[1].Length}\r\n\r\n{path[1]}";
+            }
+            else if (path.Contains("user-agent"))
+            {
+                string userAgent = lines[2].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
+                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {userAgent.Length}\r\n\r\n{userAgent}";
+            }
+            else
+            {
+                return $"{_badRequest}\r\nContent-Length: 0\r\n\r\n";
+            }
+        }
+
         private static byte[] EncodeResponse(string response)
         {
             return Encoding.UTF8.GetBytes(response);
