@@ -11,20 +11,28 @@ namespace codecrafters_http_server.src
         public Server(int port = 4221)
         {
             _listener = new TcpListener(IPAddress.Any, port);
-            _listener.Start();
         }
 
-        public void Main()
+        static void Main()
         {
+            Server server = new Server();
+            server.Run();
+        }
+
+        public void Run()
+        {
+            _listener.Start();
+            Console.WriteLine("Server is running...");
+
             while (true)
             {
-                Server server = new Server();
                 using Socket client = _listener.AcceptSocket();
 
                 string request = ReadRequest(client);
                 byte[] response = TestTwo(request);
 
                 WriteResponse(client, response);
+                Console.WriteLine("Response sent...");
             }
         }
 
