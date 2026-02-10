@@ -24,7 +24,7 @@ namespace codecrafters_http_server.tests
 
         [Theory]
         [InlineData("GET /echo/abc HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n",
-            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\nabc")]
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\nabc")]
         public void ChallengeThree_RespondWithBody_ShouldReturnExpected(string request, string expected)
         {
             // Act

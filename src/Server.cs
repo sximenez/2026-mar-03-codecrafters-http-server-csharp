@@ -74,7 +74,7 @@ namespace codecrafters_http_server.src
             string subPath = path.Split("/")[2];
 
             string contentType = $"Content-Type: text/plain{Environment.NewLine}";
-            string contentLength = $"Content-Length: {subPath.Length}{Environment.NewLine}";
+            string contentLength = $"Content-Length: {subPath.Length}{Environment.NewLine}{Environment.NewLine}";
 
             return $"{_ok}{contentType}{contentLength}{subPath}";
         }
