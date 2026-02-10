@@ -1,23 +1,21 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using codecrafters_http_server.src;
-
-Server server = new Server();
-server.Run();
 
 namespace codecrafters_http_server.src
 {
     public class Server : IServer
     {
         public readonly TcpListener _listener;
+        private readonly string _ok = $"HTTP/1.1 200 OK{Environment.NewLine}";
+        private readonly string _badRequest = $"HTTP/1.1 404 Not Found{Environment.NewLine}";
 
         public Server(int port = 4221)
         {
             _listener = new TcpListener(IPAddress.Any, port);
         }
 
-        public void Run()
+        public void Run(Func<string, string> handler)
         {
             _listener.Start();
             Console.WriteLine("Server is running...");
@@ -27,9 +25,10 @@ namespace codecrafters_http_server.src
                 using Socket client = _listener.AcceptSocket();
 
                 string request = ReadRequest(client);
-                byte[] response = TestTwo(request);
+                string response = handler(request);
+                byte[] encodedResponse = EncodeResponse(response);
 
-                WriteResponse(client, response);
+                WriteResponse(client, encodedResponse);
                 Console.WriteLine("Response sent...");
             }
         }
@@ -38,7 +37,7 @@ namespace codecrafters_http_server.src
         {
             byte[] buffer = new byte[1024];
             int bytes = socket.Receive(buffer);
-            return Encoding.UTF8.GetString(buffer, 0, bytes); // TCP ?
+            return Encoding.UTF8.GetString(buffer, 0, bytes);
         }
 
         public void WriteResponse(Socket socket, byte[] response)
@@ -46,27 +45,43 @@ namespace codecrafters_http_server.src
             socket.Send(response);
         }
 
-        internal static byte[] TestOne()
+        internal string ChallengeOne_RespondWith200()
         {
-            return Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\n\r\n");
+            return _ok;
         }
 
-        internal static byte[] TestTwo(string request)
+        internal string ChallengeTwo_ExtractUrlPath(string request)
         {
-            byte[] ok = Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\n\r\n");
-            byte[] badRequest = Encoding.UTF8.GetBytes("HTTP/1.1 404 Not Found\r\n\r\n");
+            Console.WriteLine(request);
 
+            string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string[] target = lines[0].Split(' ');
+
+            string response = target[1] == "/"
+                ? _ok
+                : _badRequest;
+
+            return response;
+        }
+
+        internal string ChallengeThree_RespondWithBody(string request)
+        {
             Console.WriteLine(request);
 
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string[] target = lines[0].Split(' ');
             string path = target[1];
+            string subPath = path.Split("/")[2];
 
-            byte[] response = path == "/"
-                ? ok
-                : badRequest;
+            string contentType = $"Content-Type: text/plain{Environment.NewLine}";
+            string contentLength = $"Content-Length: {subPath.Length}{Environment.NewLine}";
 
-            return response;
+            return $"{_ok}{contentType}{contentLength}{subPath}";
+        }
+
+        private byte[] EncodeResponse(string response)
+        {
+            return Encoding.UTF8.GetBytes(response);
         }
     }
 }
