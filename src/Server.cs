@@ -74,14 +74,11 @@ namespace codecrafters_http_server.src
             string path = target[1];
             if (!path.StartsWith("/echo"))
             {
-                return $"{_badRequest}\r\n";
+                return $"{_badRequest}\r\nContent-Length: 0\r\n\r\n";
             }
 
             string subPath = path.Split("/")[2];
-            string contentType = $"Content-Type: text/plain";
-            string contentLength = $"Content-Length: {subPath.Length}";
-
-            return $"{_ok}\r\n{contentType}\r\n{contentLength}\r\n\r\n{subPath}";
+            return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {subPath.Length}\r\n\r\n{subPath}";
         }
 
         private byte[] EncodeResponse(string response)
