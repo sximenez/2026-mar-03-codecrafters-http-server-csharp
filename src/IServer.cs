@@ -1,8 +1,10 @@
-﻿namespace codecrafters_http_server.src
+﻿using System.Net.Sockets;
+
+namespace codecrafters_http_server.src
 {
     public interface IServer
     {
-        string ReadRequest();
-        void WriteResponse(string response);
+        string ReadRequest(Socket socket);
+        void WriteResponse(Socket socket, byte[] response);
     }
 }

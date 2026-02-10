@@ -1,6 +1,5 @@
 ﻿using System.Text;
 using codecrafters_http_server.src;
-using Moq;
 using Xunit;
 
 namespace codecrafters_http_server.tests
@@ -15,11 +14,8 @@ namespace codecrafters_http_server.tests
             // Arrange
             string request = $"GET {input} HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n";
 
-            Mock<IServer> sut = new Mock<IServer>();
-            sut.Setup(s => s.ReadRequest()).Returns(request);
-
             // Act
-            byte[] result = Server.TestTwo(sut.Object);
+            byte[] result = Server.TestTwo(request);
             string actual = Encoding.UTF8.GetString(result);
 
             // Assert

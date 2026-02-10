@@ -1,38 +1,42 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using codecrafters_http_server.src;
-
-Server.TestTwo(new Server());
 
 namespace codecrafters_http_server.src
 {
     public class Server : IServer
     {
-        private readonly Socket _socket;
+        public readonly TcpListener _listener;
 
-        public Server(Socket? socket = null)
+        public Server(int port = 4221)
         {
-            _socket = socket ?? StartServer(port: 4221);
+            _listener = new TcpListener(IPAddress.Any, port);
+            _listener.Start();
         }
 
-        public string ReadRequest()
+        public void Main()
+        {
+            while (true)
+            {
+                using Socket client = _listener.AcceptSocket();
+
+                string request = ReadRequest(client);
+                byte[] response = TestTwo(request);
+
+                WriteResponse(client, response);
+            }
+        }
+
+        public string ReadRequest(Socket socket)
         {
             byte[] buffer = new byte[1024];
-            int bytes = _socket.Receive(buffer);
+            int bytes = socket.Receive(buffer);
             return Encoding.UTF8.GetString(buffer, 0, bytes); // TCP ?
         }
 
-        public void WriteResponse(string response)
+        public void WriteResponse(Socket socket, byte[] response)
         {
-            _socket.Send(Encoding.UTF8.GetBytes(response));
-        }
-
-        internal static Socket StartServer(int port)
-        {
-            TcpListener server = new TcpListener(IPAddress.Any, port);
-            server.Start();
-            return server.AcceptSocket();
+            socket.Send(response);
         }
 
         internal static byte[] TestOne()
@@ -40,12 +44,11 @@ namespace codecrafters_http_server.src
             return Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\n\r\n");
         }
 
-        internal static byte[] TestTwo(IServer server)
+        internal static byte[] TestTwo(string request)
         {
             byte[] ok = Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\n\r\n");
             byte[] badRequest = Encoding.UTF8.GetBytes("HTTP/1.1 404 Not Found\r\n\r\n");
 
-            string request = server.ReadRequest();
             Console.WriteLine(request);
 
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
@@ -57,11 +60,6 @@ namespace codecrafters_http_server.src
                 : badRequest;
 
             return response;
-        }
-
-        private static void StopServer(Socket socket)
-        {
-            socket.Close();
         }
     }
 }
