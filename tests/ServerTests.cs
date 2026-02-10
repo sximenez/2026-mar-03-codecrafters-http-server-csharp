@@ -8,8 +8,8 @@ namespace codecrafters_http_server.tests
         private readonly Server _sut = new Server();
 
         [Theory]
-        [InlineData("/abcdefg", "HTTP/1.1 404 Not Found\r\n")]
-        [InlineData("/", "HTTP/1.1 200 OK\r\n")]
+        [InlineData("/abcdefg", "HTTP/1.1 404 Not Found\r\n\r\n")]
+        [InlineData("/", "HTTP/1.1 200 OK\r\n\r\n")]
         public void ChallengeTwo_ExtractUrlPath_ShouldReturnExpected(string input, string expected)
         {
             // Arrange
@@ -25,6 +25,10 @@ namespace codecrafters_http_server.tests
         [Theory]
         [InlineData("GET /echo/abc HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n",
             "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\nabc")]
+        [InlineData("GET /abc HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n",
+            "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n")]
+        [InlineData("GET / HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n",
+            "HTTP/1.1 200 OK\r\n\r\n")]
         public void ChallengeThree_RespondWithBody_ShouldReturnExpected(string request, string expected)
         {
             // Act

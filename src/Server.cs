@@ -47,7 +47,7 @@ namespace codecrafters_http_server.src
 
         internal string ChallengeOne_RespondWith200()
         {
-            return _ok;
+            return $"{_ok}\r\n\r\n";
         }
 
         internal string ChallengeTwo_ExtractUrlPath(string request)
@@ -55,11 +55,11 @@ namespace codecrafters_http_server.src
             Console.WriteLine(request);
 
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            string[] target = lines[0].Split(' ');
+            string[] target = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             string response = target[1] == "/"
-                ? _ok
-                : _badRequest;
+                ? $"{_ok}\r\n\r\n"
+                : $"{_badRequest}\r\n\r\n";
 
             return response;
         }
@@ -71,17 +71,22 @@ namespace codecrafters_http_server.src
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string[] target = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            string path = target[1];
-            if (!path.StartsWith("/echo"))
+            string[] path = target[1].Split("/", StringSplitOptions.RemoveEmptyEntries);
+            if (path.Length == 0)
+            {
+                return $"{_ok}\r\n\r\n";
+            }
+            else if (path.Contains("echo"))
+            {
+                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {path[1].Length}\r\n\r\n{path[1]}";
+            }
+            else
             {
                 return $"{_badRequest}\r\nContent-Length: 0\r\n\r\n";
             }
-
-            string subPath = path.Split("/")[2];
-            return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {subPath.Length}\r\n\r\n{subPath}";
         }
 
-        private byte[] EncodeResponse(string response)
+        private static byte[] EncodeResponse(string response)
         {
             return Encoding.UTF8.GetBytes(response);
         }
