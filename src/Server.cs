@@ -7,8 +7,8 @@ namespace codecrafters_http_server.src
     public class Server : IServer
     {
         public readonly TcpListener _listener;
-        private readonly string _ok = $"HTTP/1.1 200 OK{Environment.NewLine}";
-        private readonly string _badRequest = $"HTTP/1.1 404 Not Found{Environment.NewLine}";
+        private readonly string _ok = $"HTTP/1.1 200 OK";
+        private readonly string _badRequest = $"HTTP/1.1 404 Not Found";
 
         public Server(int port = 4221)
         {
@@ -69,14 +69,14 @@ namespace codecrafters_http_server.src
             Console.WriteLine(request);
 
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            string[] target = lines[0].Split(' ');
+            string[] target = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string path = target[1];
             string subPath = path.Split("/")[2];
 
-            string contentType = $"Content-Type: text/plain{Environment.NewLine}";
-            string contentLength = $"Content-Length: {subPath.Length}{Environment.NewLine}{Environment.NewLine}";
+            string contentType = $"Content-Type: text/plain";
+            string contentLength = $"Content-Length: {subPath.Length}";
 
-            return $"{_ok}{contentType}{contentLength}{subPath}";
+            return $"{_ok}\r\n{contentType}\r\n{contentLength}\r\n\r\n{subPath}";
         }
 
         private byte[] EncodeResponse(string response)
