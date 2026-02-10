@@ -18,6 +18,7 @@ namespace codecrafters_http_server.src
         {
             while (true)
             {
+                Server server = new Server();
                 using Socket client = _listener.AcceptSocket();
 
                 string request = ReadRequest(client);
