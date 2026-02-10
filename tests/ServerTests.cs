@@ -37,5 +37,23 @@ namespace codecrafters_http_server.tests
             // Assert
             Assert.Equal(expected, actual);
         }
+
+        [Theory]
+        [InlineData("GET /echo/abc HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\nabc")]
+        [InlineData("GET /abc HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n",
+            "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n")]
+        [InlineData("GET / HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n",
+            "HTTP/1.1 200 OK\r\n\r\n")]
+        [InlineData("GET /user-agent HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: foobar/1.2.3\r\nAccept: */*\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 12\r\n\r\nfoobar/1.2.3")]
+        public void ChallengeFour_ReadHeader_ShouldReturnExpected(string request, string expected)
+        {
+            // Act
+            string actual = _sut.ChallengeFour_ReadHeader(request);
+
+            // Assert
+            Assert.Equal(expected, actual);
+        }
     }
 }
