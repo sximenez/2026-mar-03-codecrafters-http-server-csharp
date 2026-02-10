@@ -74,7 +74,7 @@ namespace codecrafters_http_server.src
             string path = target[1];
             if (!path.StartsWith("/echo"))
             {
-                return _badRequest;
+                return $"{_badRequest}\r\n";
             }
 
             string subPath = path.Split("/")[2];
