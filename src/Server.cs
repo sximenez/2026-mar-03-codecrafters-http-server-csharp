@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using codecrafters_http_server.src;
+
+Server server = new Server();
+server.Run();
 
 namespace codecrafters_http_server.src
 {
@@ -11,12 +15,6 @@ namespace codecrafters_http_server.src
         public Server(int port = 4221)
         {
             _listener = new TcpListener(IPAddress.Any, port);
-        }
-
-        static void Main()
-        {
-            Server server = new Server();
-            server.Run();
         }
 
         public void Run()
