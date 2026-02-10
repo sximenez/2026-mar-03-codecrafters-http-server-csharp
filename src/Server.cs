@@ -71,7 +71,12 @@ namespace codecrafters_http_server.src
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string[] target = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string path = target[1];
-            string subPath = path.Split("/")[2];
+
+            string subPath = path.Split("/")[1];
+            if (path.Contains("echo"))
+            {
+                subPath = path.Split("/")[2];
+            }
 
             string contentType = $"Content-Type: text/plain";
             string contentLength = $"Content-Length: {subPath.Length}";
