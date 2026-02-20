@@ -127,18 +127,7 @@ namespace codecrafters_http_server.src
 
         internal string ChallengeFive_ConcurrentConnections(string request)
         {
-            Console.WriteLine(request);
-            
-            string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
-            
-            return path switch
-            {
-                "/" => $"{_ok}\r\n\r\n",
-                { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
-                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                _ => BuildNotFoundResponse()
-            };
+            return ChallengeFour_ReadHeader(request);
         }
 
         private string BuildEchoResponse(string value)
