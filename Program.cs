@@ -7,7 +7,7 @@ namespace codecrafters_http_server
         static void Main()
         {
             Server server = new Server();
-            server.Run(server.ChallengeFour_ReadHeader);
+            server.RunConcurrent(server.ChallengeFive_ConcurrentConnections);
         }
     }
 }

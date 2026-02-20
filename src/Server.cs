@@ -33,6 +33,29 @@ namespace codecrafters_http_server.src
             }
         }
 
+        public void RunConcurrent(Func<string, string> handler)
+        {
+            _listener.Start();
+            Console.WriteLine("Server is running...");
+            
+            while (true)
+            {
+                Socket client = _listener.AcceptSocket();
+                Task.Run(() =>
+                {
+                    using (client)
+                    {
+                        string request = ReadRequest(client);
+                        string response = handler(request);
+                        byte[] encodedResponse = EncodeResponse(response);
+                        
+                        WriteResponse(client, encodedResponse);
+                        Console.WriteLine("Response sent...");
+                    }
+                });
+            }
+        }
+
         public string ReadRequest(Socket socket)
         {
             byte[] buffer = new byte[1024];
@@ -93,6 +116,22 @@ namespace codecrafters_http_server.src
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
 
+            return path switch
+            {
+                "/" => $"{_ok}\r\n\r\n",
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
+                _ => BuildNotFoundResponse()
+            };
+        }
+
+        internal string ChallengeFive_ConcurrentConnections(string request)
+        {
+            Console.WriteLine(request);
+            
+            string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
+            
             return path switch
             {
                 "/" => $"{_ok}\r\n\r\n",
