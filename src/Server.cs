@@ -37,7 +37,7 @@ namespace codecrafters_http_server.src
         {
             _listener.Start();
             Console.WriteLine("Server is running...");
-            
+
             while (true)
             {
                 Socket client = _listener.AcceptSocket();
@@ -48,7 +48,7 @@ namespace codecrafters_http_server.src
                         string request = ReadRequest(client);
                         string response = handler(request);
                         byte[] encodedResponse = EncodeResponse(response);
-                        
+
                         WriteResponse(client, encodedResponse);
                         Console.WriteLine("Response sent...");
                     }
@@ -130,6 +130,23 @@ namespace codecrafters_http_server.src
             return ChallengeFour_ReadHeader(request);
         }
 
+        internal string ChallengeSix_ReturnFile(string request)
+        {
+            Console.WriteLine(request);
+
+            string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
+
+            return path switch
+            {
+                "/" => $"{_ok}\r\n\r\n",
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
+                { } x when x.StartsWith("/files/") => BuildFileResponse(x.Substring(7)),
+                _ => BuildNotFoundResponse()
+            };
+        }
+
         private string BuildEchoResponse(string value)
         {
             return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {value.Length}\r\n\r\n{value}";
@@ -139,6 +156,19 @@ namespace codecrafters_http_server.src
         {
             string userAgent = lines[2].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
             return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {userAgent.Length}\r\n\r\n{userAgent}";
+        }
+
+        private string BuildFileResponse(string path)
+        {
+            if (File.Exists(path))
+            {
+                string content = File.ReadAllText(path);
+                return $"{_ok}\r\nContent-Type: application/octet-stream\r\nContent-Length: {content.Length}\r\n\r\n{content}";
+            }
+            else
+            {
+                return BuildNotFoundResponse();
+            }
         }
 
         private string BuildNotFoundResponse()
