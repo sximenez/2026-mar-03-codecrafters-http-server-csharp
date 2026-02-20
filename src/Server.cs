@@ -142,7 +142,7 @@ namespace codecrafters_http_server.src
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when x.StartsWith("/files/") => BuildFileResponse(x.Substring(7)),
+                { } x when x.StartsWith("/files/") => BuildFileResponse(lines[1]),
                 _ => BuildNotFoundResponse()
             };
         }
@@ -160,9 +160,11 @@ namespace codecrafters_http_server.src
 
         private string BuildFileResponse(string path)
         {
+            Console.WriteLine($"Requested file: {path}");
+
             if (File.Exists(path))
             {
-                string content = File.ReadAllText($"./tmp/{path}");
+                string content = File.ReadAllText(path);
                 return $"{_ok}\r\nContent-Type: application/octet-stream\r\nContent-Length: {content.Length}\r\n\r\n{content}";
             }
             else
