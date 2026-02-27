@@ -195,15 +195,7 @@ namespace codecrafters_http_server.src
             }
 
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            Console.WriteLine(lines[5]);
-
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
-            Console.WriteLine(path);
-
-            if (!string.IsNullOrEmpty(dir) && !string.IsNullOrWhiteSpace(lines[5]))
-            {
-                return BuildBodyResponse(path.Substring(7), dir, lines[5]);
-            }
 
             return path switch
             {
