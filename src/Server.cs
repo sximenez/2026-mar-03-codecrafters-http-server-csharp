@@ -157,7 +157,7 @@ namespace codecrafters_http_server.src
 
         internal string ChallengeSix_ReturnFile((string request, string[] args) data)
         {
-            string dir = data.args[1].Split("/", StringSplitOptions.RemoveEmptyEntries)[0];
+            string dir = data.args[1];
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
 
