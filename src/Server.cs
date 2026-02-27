@@ -8,6 +8,7 @@ namespace codecrafters_http_server.src
     {
         public readonly TcpListener _listener;
         private readonly string _ok = $"HTTP/1.1 200 OK";
+        private readonly string _created = "HTTP/1.1 201 Created";
         private readonly string _badRequest = $"HTTP/1.1 404 Not Found";
 
         public Server(int port = 4221)
@@ -156,6 +157,33 @@ namespace codecrafters_http_server.src
 
         internal string ChallengeSix_ReturnFile((string request, string[] args) data)
         {
+            string dir = string.Empty;
+            for (int i = 0; i < data.args.Length - 1; i++)
+            {
+                if (data.args[i] == "--directory")
+                {
+                    dir = data.args[i + 1];
+                    break;
+                }
+            }
+
+            string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
+
+            return path switch
+            {
+                "/" => $"{_ok}\r\n\r\n",
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
+                { } x when x.StartsWith("/files/") => BuildFileResponse(path.Substring(7), dir),
+                _ => BuildNotFoundResponse()
+            };
+        }
+
+        internal string ChallengeSeven_ReadBody((string request, string[] args) data)
+        {
+            Console.WriteLine(data.request);
+
             string dir = string.Empty;
             for (int i = 0; i < data.args.Length - 1; i++)
             {
