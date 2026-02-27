@@ -197,6 +197,11 @@ namespace codecrafters_http_server.src
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
 
+            if (!string.IsNullOrEmpty(dir) && !string.IsNullOrWhiteSpace(lines[5]))
+            {
+                BuildBodyResponse(path.Substring(7), dir, lines[5]);
+            }
+
             return path switch
             {
                 "/" => $"{_ok}\r\n\r\n",
@@ -230,6 +235,16 @@ namespace codecrafters_http_server.src
             }
 
             return BuildNotFoundResponse();
+        }
+
+        private string BuildBodyResponse(string filePath, string directory, string body)
+        {
+            string fullPath = Path.Combine(directory, filePath);
+            Console.WriteLine(fullPath);
+
+            File.WriteAllText(fullPath, body);
+
+            return _created;
         }
 
         private string BuildNotFoundResponse()
