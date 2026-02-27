@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -60,7 +59,7 @@ namespace codecrafters_http_server.src
         public void RunConcurrent(Func<(string, string[]), string> handler, string[] args)
         {
             _listener.Start();
-            Console.WriteLine("Server is running...");            
+            Console.WriteLine("Server is running...");
 
             while (true)
             {
@@ -157,7 +156,12 @@ namespace codecrafters_http_server.src
 
         internal string ChallengeSix_ReturnFile((string request, string[] args) data)
         {
-            string dir = data.args[1];
+            string dir = string.Empty;
+            if (data.args.Length > 0)
+            {
+                dir = data.args[1];
+            }
+
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
 
@@ -183,7 +187,7 @@ namespace codecrafters_http_server.src
         }
 
         private string BuildFileResponse(string filePath, string directory)
-        {            
+        {
             string fullPath = Path.Combine(directory, filePath);
             Console.WriteLine(fullPath);
 
