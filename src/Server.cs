@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -165,7 +166,7 @@ namespace codecrafters_http_server.src
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when x.StartsWith("/files/") => BuildFileResponse($"{dir}/{path.Split("/")[2]}"),
+                { } x when x.StartsWith("/files/") => BuildFileResponse(path.Substring(7), dir),
                 _ => BuildNotFoundResponse()
             };
         }
@@ -181,10 +182,9 @@ namespace codecrafters_http_server.src
             return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {userAgent.Length}\r\n\r\n{userAgent}";
         }
 
-        private string BuildFileResponse(string path)
-        {
-            Console.WriteLine($"Requested file: {path}");
-            string fullPath = Path.GetFullPath(path);
+        private string BuildFileResponse(string filePath, string directory)
+        {            
+            string fullPath = Path.Combine(directory, filePath);
             Console.WriteLine(fullPath);
 
             if (File.Exists(fullPath))
