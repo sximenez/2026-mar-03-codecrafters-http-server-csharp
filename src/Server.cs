@@ -157,8 +157,6 @@ namespace codecrafters_http_server.src
         internal string ChallengeSix_ReturnFile((string request, string[] args) data)
         {
             string dir = data.args[1].Split("/", StringSplitOptions.RemoveEmptyEntries)[0];
-            Console.WriteLine(dir);
-
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
 
@@ -167,7 +165,7 @@ namespace codecrafters_http_server.src
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when x.StartsWith("/files/") => BuildFileResponse($"{dir}/{path}"),
+                { } x when x.StartsWith("/files/") => BuildFileResponse($"{dir}{path.Split("/")[1]}"),
                 _ => BuildNotFoundResponse()
             };
         }
