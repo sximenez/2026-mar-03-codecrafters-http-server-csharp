@@ -199,6 +199,7 @@ namespace codecrafters_http_server.src
 
             if (!string.IsNullOrEmpty(dir) && !string.IsNullOrWhiteSpace(lines[5]))
             {
+                Console.WriteLine(lines[5]);
                 return BuildBodyResponse(path.Substring(7), dir, lines[5]);
             }
 
