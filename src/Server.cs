@@ -56,6 +56,30 @@ namespace codecrafters_http_server.src
             }
         }
 
+        public void RunConcurrentWithArgs(Func<string, string> handler, string[] args)
+        {
+            _listener.Start();
+            Console.WriteLine("Server is running...");
+            Console.WriteLine(string.Join("|", args));
+
+            while (true)
+            {
+                Socket client = _listener.AcceptSocket();
+                Task.Run(() =>
+                {
+                    using (client)
+                    {
+                        string request = ReadRequest(client);
+                        string response = handler(request);
+                        byte[] encodedResponse = EncodeResponse(response);
+
+                        WriteResponse(client, encodedResponse);
+                        Console.WriteLine("Response sent...");
+                    }
+                });
+            }
+        }
+
         public string ReadRequest(Socket socket)
         {
             byte[] buffer = new byte[1024];
@@ -130,9 +154,9 @@ namespace codecrafters_http_server.src
             return ChallengeFour_ReadHeader(request);
         }
 
-        internal string ChallengeSix_ReturnFile(string request)
+        internal string ChallengeSix_ReturnFile(string[] args)
         {
-            Console.WriteLine(request);
+            /*Console.WriteLine(string.Join("|", args));
 
             string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
@@ -144,7 +168,9 @@ namespace codecrafters_http_server.src
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
                 { } x when x.StartsWith("/files/") => BuildFileResponse(path),
                 _ => BuildNotFoundResponse()
-            };
+            };*/
+
+            return "hello";
         }
 
         private string BuildEchoResponse(string value)
@@ -158,7 +184,7 @@ namespace codecrafters_http_server.src
             return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {userAgent.Length}\r\n\r\n{userAgent}";
         }
 
-        private string BuildFileResponse(string path)
+        private string BuildFileResponse(string path, EventArgs args)
         {
             Console.WriteLine($"Requested file: {path}");
 

@@ -4,7 +4,7 @@ namespace codecrafters_http_server
 {
     class Program
     {
-        static void Main()
+        static void Main(string[] args)
         {
             Server server = new Server();
             server.RunConcurrent(server.ChallengeSix_ReturnFile);
