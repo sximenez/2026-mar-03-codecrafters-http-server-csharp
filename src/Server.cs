@@ -142,7 +142,7 @@ namespace codecrafters_http_server.src
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when x.StartsWith("/files/") => BuildFileResponse(lines[1]),
+                { } x when x.StartsWith("/files/") => BuildFileResponse(path),
                 _ => BuildNotFoundResponse()
             };
         }
