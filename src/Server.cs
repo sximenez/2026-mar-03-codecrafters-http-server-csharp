@@ -56,11 +56,10 @@ namespace codecrafters_http_server.src
             }
         }
 
-        public void RunConcurrent(Func<string, string> handler, string[] args)
+        public void RunConcurrent(Func<(string, string[]), string> handler, string[] args)
         {
             _listener.Start();
-            Console.WriteLine("Server is running...");
-            Console.WriteLine(string.Join("|", args));
+            Console.WriteLine("Server is running...");            
 
             while (true)
             {
@@ -70,7 +69,8 @@ namespace codecrafters_http_server.src
                     using (client)
                     {
                         string request = ReadRequest(client);
-                        string response = handler(request);
+
+                        string response = handler((request, args));
                         byte[] encodedResponse = EncodeResponse(response);
 
                         WriteResponse(client, encodedResponse);
@@ -154,11 +154,12 @@ namespace codecrafters_http_server.src
             return ChallengeFour_ReadHeader(request);
         }
 
-        internal string ChallengeSix_ReturnFile(string request)
+        internal string ChallengeSix_ReturnFile((string request, string[] args) data)
         {
-            /*Console.WriteLine(string.Join("|", args));
+            string dir = data.args[1].Split("/", StringSplitOptions.RemoveEmptyEntries)[0];
+            Console.WriteLine(dir);
 
-            string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
 
             return path switch
@@ -166,11 +167,9 @@ namespace codecrafters_http_server.src
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when x.StartsWith("/files/") => BuildFileResponse(path),
+                { } x when x.StartsWith("/files/") => BuildFileResponse($"{dir}/{path}"),
                 _ => BuildNotFoundResponse()
-            };*/
-
-            return "hello";
+            };
         }
 
         private string BuildEchoResponse(string value)
@@ -184,7 +183,7 @@ namespace codecrafters_http_server.src
             return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {userAgent.Length}\r\n\r\n{userAgent}";
         }
 
-        private string BuildFileResponse(string path, EventArgs args)
+        private string BuildFileResponse(string path)
         {
             Console.WriteLine($"Requested file: {path}");
 
