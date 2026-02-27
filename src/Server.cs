@@ -56,7 +56,7 @@ namespace codecrafters_http_server.src
             }
         }
 
-        public void RunConcurrentWithArgs(Func<string, string> handler, string[] args)
+        public void RunConcurrent(Func<string, string> handler, string[] args)
         {
             _listener.Start();
             Console.WriteLine("Server is running...");
@@ -154,7 +154,7 @@ namespace codecrafters_http_server.src
             return ChallengeFour_ReadHeader(request);
         }
 
-        internal string ChallengeSix_ReturnFile(string[] args)
+        internal string ChallengeSix_ReturnFile(string request)
         {
             /*Console.WriteLine(string.Join("|", args));
 
