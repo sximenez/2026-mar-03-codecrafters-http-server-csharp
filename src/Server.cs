@@ -157,9 +157,13 @@ namespace codecrafters_http_server.src
         internal string ChallengeSix_ReturnFile((string request, string[] args) data)
         {
             string dir = string.Empty;
-            if (data.args.Length > 0)
+            for (int i = 0; i < data.args.Length - 1; i++)
             {
-                dir = data.args[1];
+                if (data.args[i] == "--directory")
+                {
+                    dir = data.args[i + 1];
+                    break;
+                }
             }
 
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
@@ -196,10 +200,8 @@ namespace codecrafters_http_server.src
                 string content = File.ReadAllText(fullPath);
                 return $"{_ok}\r\nContent-Type: application/octet-stream\r\nContent-Length: {content.Length}\r\n\r\n{content}";
             }
-            else
-            {
-                return BuildNotFoundResponse();
-            }
+
+            return BuildNotFoundResponse();
         }
 
         private string BuildNotFoundResponse()
