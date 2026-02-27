@@ -185,7 +185,7 @@ namespace codecrafters_http_server.src
         {
             Console.WriteLine($"Requested file: {path}");
 
-            if (File.Exists(path))
+            if (File.Exists(Path.GetFullPath(path)))
             {
                 string content = File.ReadAllText(path);
                 return $"{_ok}\r\nContent-Type: application/octet-stream\r\nContent-Length: {content.Length}\r\n\r\n{content}";
