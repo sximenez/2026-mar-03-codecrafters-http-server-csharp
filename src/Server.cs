@@ -167,6 +167,7 @@ namespace codecrafters_http_server.src
                 Console.WriteLine("Processing request...");
                 Request request = ReadRequest(client);
 
+                Console.WriteLine(string.Join("|", request.Lines));
                 if (request == null)
                 {
                     yield break;
