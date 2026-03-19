@@ -119,29 +119,19 @@ namespace codecrafters_http_server.src
                     {
                         Request[] requests = ReadRequests(client).ToArray();
                         for (int i = 0; i < requests.Length; i++)
-                        {
+                        {                            
                             byte[] response = handler((requests[i], args));
 
-                            bool shouldClose = requests[i].Lines.Any(line => line.StartsWith("Connection:") && line.Contains("close"));
+                            bool shouldClose = requests[i].Headers.TryGetValue("Connection", out string? connectionValue) && connectionValue.Equals("close", StringComparison.OrdinalIgnoreCase);
 
                             if (shouldClose)
                             {
-                                string responseWithClose = Encoding.UTF8.GetString(response).Replace("\r\n\r\n", "\r\nConnection: close\r\n\r\n");
-                                WriteResponse(client, EncodeResponse(responseWithClose));
                                 break;
                             }
 
                             WriteResponse(client, response);
                             Console.WriteLine("Response sent...");
                         }
-
-                        /*foreach (Request req in requests)
-                        {
-                            byte[] response = handler((req, args));
-
-                            WriteResponse(client, response);
-                            Console.WriteLine("Response sent...");
-                        }*/
                     }
                 });
             }
@@ -394,6 +384,7 @@ namespace codecrafters_http_server.src
 
         public class Request
         {
+            public Dictionary<string, string> Headers { get; private set; } = new Dictionary<string, string>();
             public string HttpVerb { get; private set; } = string.Empty;
             public string[] Lines { get; private set; } = Array.Empty<string>();
             public string Path { get; private set; } = string.Empty;
@@ -407,6 +398,7 @@ namespace codecrafters_http_server.src
 
                 return new Request
                 {
+                    Headers = ParseHeaders(lines);
                     HttpVerb = firstLineParts[0],
                     Path = firstLineParts[1],
                     Lines = lines,
@@ -417,6 +409,25 @@ namespace codecrafters_http_server.src
                         .Select(s => s.Trim())
                         .ToArray() ?? Array.Empty<string>()
                 };
+            }
+
+            private static Dictionary<string, string> ParseHeaders(string[] lines)
+            {
+                Dictionary<string, string> result = new Dictionary<string, string>();
+                IEnumerable<string> headers = lines.Skip(1).TakeWhile(l => !string.IsNullOrEmpty(l));
+
+                foreach (var header in headers)
+                {
+                    int sep = header.IndexOf(':');
+                    if (sep > 0)
+                    {
+                        string key = header.Substring(0, sep).Trim();
+                        string value = header.Substring(sep + 1).Trim();
+                        result[key] = value;
+                    }
+                }
+
+                return result;
             }
         }
 
