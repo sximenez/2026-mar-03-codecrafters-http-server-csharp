@@ -376,15 +376,7 @@ namespace codecrafters_http_server.src
         {
             Console.WriteLine(data.request);
 
-            string dir = string.Empty;
-            for (int i = 0; i < data.args.Length - 1; i++)
-            {
-                if (data.args[i] == "--directory")
-                {
-                    dir = data.args[i + 1];
-                    break;
-                }
-            }
+            string dir = ExtractArgument(data.args, "--directory");
 
             byte[] result = data.request.Path switch
             {
@@ -428,7 +420,7 @@ namespace codecrafters_http_server.src
                     HttpVerb = firstLineParts[0],
                     Path = firstLineParts[1],
                     Lines = lines,
-                    BodyText = lines.Length > 1 ? lines[^1] : string.Empty,
+                    BodyText = lines.Length > 1 ? lines[^0] : string.Empty,
                     Compression = lines.FirstOrDefault(line => line.StartsWith("Accept-Encoding:"))?
                         .Split(':', StringSplitOptions.RemoveEmptyEntries)[1]
                         .Split(',', StringSplitOptions.RemoveEmptyEntries)
