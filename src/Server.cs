@@ -104,20 +104,50 @@ namespace codecrafters_http_server.src
                 });
             }
         }
+        
+        public void RunConcurrentOpen(Func<(string, string[]), byte[]> handler, string[] args)
+        {
+            _listener.Start();
+            Console.WriteLine("Server is running...");
 
-        internal string ReadRequest(Socket socket)
+            while (true)
+            {
+                Socket client = _listener.AcceptSocket();
+                Task.Run(() =>
+                {
+                    using (client)
+                    {
+                        string request = ReadRequest(client);
+                        Console.WriteLine(request);
+
+                        bool hasNext = ExtractArgument(args, "--next") == "true";
+                        Console.WriteLine($"Has next: {hasNext}");
+
+                        Request requestObject = Request.Parse(request);
+                        Console.WriteLine($"Request object: HttpVerb={requestObject.HttpVerb}, Path={requestObject.Path}, BodyText={requestObject.BodyText}");
+
+                        byte[] response = handler((request, args));
+
+                        WriteResponse(client, response);
+                        Console.WriteLine("Response sent...");
+                    }
+                });
+            }
+        }
+
+        internal static string ReadRequest(Socket socket)
         {
             byte[] buffer = new byte[1024];
             int bytes = socket.Receive(buffer);
             return Encoding.UTF8.GetString(buffer, 0, bytes);
         }
 
-        internal void WriteResponse(Socket socket, byte[] response)
+        internal static void WriteResponse(Socket socket, byte[] response)
         {
             socket.Send(response);
         }
 
-        internal byte[] EncodeResponse(string response)
+        internal static byte[] EncodeResponse(string response)
         {
             return Encoding.UTF8.GetBytes(response);
         }
@@ -317,6 +347,24 @@ namespace codecrafters_http_server.src
             };
         }
 
+        internal byte[] ChallengeEleven_PersistentConnections((string request, string[] args) data)
+        {
+            Console.WriteLine(data.request);
+
+            string dir = ExtractArgument(data.args, "--directory");            
+                 
+
+            return request.Path switch
+            {
+                "/" => EncodeResponse($"{_ok}\r\n\r\n"),
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(request, x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
+                { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
+                { } x when request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(request.Path.Substring(7), dir, request.BodyText),
+                _ => BuildNotFoundResponse()
+            };
+        }
+
         private class Request
         {
             public string HttpVerb { get; private set; } = string.Empty;
@@ -425,6 +473,21 @@ namespace codecrafters_http_server.src
 
                 return ms.ToArray();
             }
+        }
+
+        private string ExtractArgument(string[] args, string flag)
+        {
+            string output = string.Empty;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == flag)
+                {
+                    output = args[i + 1];
+                    break;
+                }
+            }
+
+            return output;
         }
     }
 }
