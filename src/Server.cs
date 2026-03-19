@@ -453,6 +453,8 @@ namespace codecrafters_http_server.src
                 Dictionary<string, string> result = new Dictionary<string, string>();
                 IEnumerable<string> headers = lines.Skip(1).TakeWhile(l => !string.IsNullOrEmpty(l));
 
+                Console.WriteLine(string.Join("|", headers));
+
                 foreach (var header in headers)
                 {
                     int sep = header.IndexOf(':');
