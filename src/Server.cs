@@ -124,7 +124,7 @@ namespace codecrafters_http_server.src
 
                             if (requests[i] == requests.Last())
                             {
-                                response = response.Concat(EncodeResponse($"{_ok}\r\nConnection: close\r\n\r\n")).ToArray();
+                                response = response.Concat(EncodeResponse($"\r\nConnection: close\r\n\r\n")).ToArray();
                             }
 
                             WriteResponse(client, response);
