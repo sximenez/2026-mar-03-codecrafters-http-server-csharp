@@ -11,11 +11,11 @@ namespace codecrafters_http_server.tests
         public void Ok_ShouldCreateResponseWithStatus200()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr).First();
+            Request request = Request.ParseFromString(_requestStr);
 
             // Act
             Response response = Response.Ok(request);
-            
+
             // Assert
             Assert.Equal(200, response.StatusCode);
             Assert.Equal("OK", response.StatusMessage);
@@ -31,11 +31,11 @@ namespace codecrafters_http_server.tests
         public void Created_ShouldCreateResponseWithStatus201()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr).First();
+            Request request = Request.ParseFromString(_requestStr);
 
             // Act
             Response response = Response.Created(request);
-            
+
             // Assert
             Assert.Equal(201, response.StatusCode);
             Assert.Equal("Created", response.StatusMessage);
@@ -45,11 +45,11 @@ namespace codecrafters_http_server.tests
         public void NotFound_ShouldCreateResponseWithStatus404()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr).First();
+            Request request = Request.ParseFromString(_requestStr);
 
             // Act
             Response response = Response.NotFound(request);
-            
+
             // Assert
             Assert.Equal(404, response.StatusCode);
             Assert.Equal("Not Found", response.StatusMessage);

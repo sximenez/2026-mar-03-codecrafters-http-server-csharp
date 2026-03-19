@@ -29,7 +29,7 @@ namespace codecrafters_http_server.tests
         public void Handle_ShouldReturnOkResponseForRootPath()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr).First();
+            Request request = Request.ParseFromString(_requestStr);
             string[] args = new string[] { };
 
             // Act
@@ -44,7 +44,7 @@ namespace codecrafters_http_server.tests
         public void Handle_ShouldReturnNotFoundResponseForUnknownPath()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr.Replace("/ ", "/unknown ")).First();
+            Request request = Request.ParseFromString(_requestStr.Replace("/ ", "/unknown "));
             string[] args = new string[] { };
 
             // Act
@@ -59,7 +59,7 @@ namespace codecrafters_http_server.tests
         public void Handle_ShouldReturnEchoResponseForEchoPath()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr.Replace("/ ", "/echo/hello ").Replace("Accept-Encoding: gzip, deflate", "")).First();
+            Request request = Request.ParseFromString(_requestStr.Replace("/ ", "/echo/hello ").Replace("Accept-Encoding: gzip, deflate", ""));
             string[] args = new string[] { };
 
             // Act
@@ -75,7 +75,7 @@ namespace codecrafters_http_server.tests
         public void Handle_ShouldReturnCompressedEchoResponseWhenAcceptEncodingContainsGzip()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr.Replace("/ ", "/echo/hello ").Replace("Accept-Encoding: gzip, deflate", "Accept-Encoding: gzip")).First();
+            Request request = Request.ParseFromString(_requestStr.Replace("/ ", "/echo/hello ").Replace("Accept-Encoding: gzip, deflate", "Accept-Encoding: gzip"));
             string[] args = new string[] { };
 
             // Act
@@ -91,7 +91,7 @@ namespace codecrafters_http_server.tests
         public void Handle_ShouldReturnUserResponseForUserAgentPath()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr.Replace("/ ", "/user-agent ")).First();
+            Request request = Request.ParseFromString(_requestStr.Replace("/ ", "/user-agent "));
             string[] args = new string[] { };
             // Act
             Response response = Handler.Handle((request, args));
@@ -105,7 +105,7 @@ namespace codecrafters_http_server.tests
         public void Handle_ShouldReturnOkResponseForFilesPathWithGetVerb()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr.Replace("/ ", "/files/test.txt ").Replace("GET", "GET")).First();
+            Request request = Request.ParseFromString(_requestStr.Replace("/ ", "/files/test.txt ").Replace("GET", "GET"));
             string[] args = new string[] { "--directory", Path.GetTempPath() };
 
             string fullPath = Path.Combine(args[1], request.Path.Substring(7));
@@ -125,7 +125,7 @@ namespace codecrafters_http_server.tests
         public void Handle_ShouldReturnBodyTextResponseForFilesPathWithPostVerb()
         {
             // Arrange
-            Request request = Request.ParseFromCall(_requestStr.Replace("/ ", "/files/test.txt ").Replace("GET", "POST").Replace("Content-Length: 0", "Content-Length: 20").Replace("\r\n\r\n", "\r\n\r\nThis is a test body.")).First();
+            Request request = Request.ParseFromString(_requestStr.Replace("/ ", "/files/test.txt ").Replace("GET", "POST").Replace("Content-Length: 0", "Content-Length: 20").Replace("\r\n\r\n", "\r\n\r\nThis is a test body."));
             string[] args = new string[] { "--directory", Path.GetTempPath() };
 
             // Act

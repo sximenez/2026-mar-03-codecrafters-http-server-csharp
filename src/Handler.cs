@@ -7,8 +7,7 @@ namespace codecrafters_http_server.src
     {
         public static void Handle(Socket socket, string[] args)
         {
-            IEnumerable<Request> requests = ReceiveRequests(socket);
-            foreach (Request request in requests)
+            foreach (Request request in ReceiveRequest(socket))
             {
                 Response response = Handle((request, args));
 
@@ -39,19 +38,13 @@ namespace codecrafters_http_server.src
             };
         }
 
-        private static IEnumerable<Request> ReceiveRequests(Socket socket)
+        private static IEnumerable<Request> ReceiveRequest(Socket socket)
         {
             while (true)
             {
                 byte[] buffer = new byte[1024];
                 int bytes = socket.Receive(buffer);
-                string requestStr = Encoding.UTF8.GetString(buffer, 0, bytes);
-
-                IEnumerable<Request> requests = Request.ParseFromCall(requestStr);
-                foreach (Request request in requests)
-                {
-                    yield return request;
-                }
+                yield return Request.ParseFromString(Encoding.UTF8.GetString(buffer, 0, bytes));
             }
         }
 
