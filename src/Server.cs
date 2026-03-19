@@ -194,23 +194,39 @@ namespace codecrafters_http_server.src
                 }
             }
 
-            string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
-            Console.WriteLine(path);
-            
-            string httpVerb = data.request.Split(" ", StringSplitOptions.RemoveEmptyEntries)[0];            
-            string bodyText = lines[^1];
-            Console.WriteLine(bodyText);
+            Request request = Request.Parse(data.request);
 
-            return path switch
+            return request.Path switch
             {
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
-                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when httpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(path.Substring(7), dir),
-                { } x when httpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(path.Substring(7), dir, bodyText),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
+                { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
+                { } x when request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(request.Path.Substring(7), dir, request.BodyText),
                 _ => BuildNotFoundResponse()
             };
+        }
+
+        private class Request
+        {
+            public string HttpVerb { get; private set; } = string.Empty;
+            public string[] Lines { get; private set; } = Array.Empty<string>();
+            public string Path { get; private set; } = string.Empty;
+            public string BodyText { get; private set; } = string.Empty;
+
+            public static Request Parse(string request)
+            {
+                string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+                string[] firstLineParts = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                return new Request
+                {
+                    HttpVerb = firstLineParts[0],
+                    Path = firstLineParts[1],
+                    Lines = lines,
+                    BodyText = lines.Length > 1 ? lines[^1] : string.Empty
+                };
+            }
         }
 
         private string BuildEchoResponse(string value)
@@ -244,7 +260,7 @@ namespace codecrafters_http_server.src
             Console.WriteLine(fullPath);
 
             if (!File.Exists(fullPath))
-            {               
+            {
                 File.WriteAllText(fullPath, body);
                 return $"{_created}\r\n\r\n";
             }
