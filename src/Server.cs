@@ -302,7 +302,7 @@ namespace codecrafters_http_server.src
             {
                 byte[] compressedValue = CompressResponse(value);
 
-                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {compressedValue.Length}\r\n\r\n{string.Join(" ", compressedValue)}";
+                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {compressedValue.Length}\r\n\r\n{compressedValue.ToString()}";
             }
 
             return BuildEchoResponse(value);
