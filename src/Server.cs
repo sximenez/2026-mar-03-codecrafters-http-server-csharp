@@ -152,17 +152,34 @@ namespace codecrafters_http_server.src
 
         private static IEnumerable<Request> ReadRequests(Socket client)
         {
+            List<byte> buffer = new List<byte>();
+            byte[] tempBuffer = new byte[1024];
+
             while (true)
             {
-                byte[] buffer = new byte[1024];
-                int bytes = client.Receive(buffer);
+                int bytes = client.Receive(tempBuffer);
                 if (bytes == 0)
                 {
-                    break;
+                    yield break; // Connection closed
                 }
 
-                string requestString = Encoding.UTF8.GetString(buffer, 0, bytes);
-                yield return Request.Parse(requestString);
+                for (int i = 0; i < bytes; i++)
+                {
+                    buffer.Add(tempBuffer[i]);
+
+                    // Check for \r\n\r\n (end of headers)
+                    if (buffer.Count >= 4 &&
+                        buffer[^4] == (byte)'\r' &&
+                        buffer[^3] == (byte)'\n' &&
+                        buffer[^2] == (byte)'\r' &&
+                        buffer[^1] == (byte)'\n')
+                    {
+                        string requestStr = Encoding.UTF8.GetString(buffer.ToArray());
+                        yield return Request.Parse(requestStr);
+
+                        buffer.Clear();
+                    }
+                }
             }
         }
 
