@@ -118,9 +118,15 @@ namespace codecrafters_http_server.src
                     using (client)
                     {
                         Request[] requests = ReadRequests(client).ToArray();
+                        foreach (var req in requests)
+                        {
+                            Console.WriteLine(req.Headers);
+                        }
+
                         for (int i = 0; i < requests.Length; i++)
                         {
                             byte[] response = handler((requests[i], args));
+                            Console.WriteLine(response);
 
                             bool shouldClose = requests[i].Headers.TryGetValue("Connection", out string? connectionValue) && connectionValue.Equals("close", StringComparison.OrdinalIgnoreCase);
 
