@@ -117,7 +117,21 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        foreach (Request req in ReadRequests(client))
+                        Request[] requests = ReadRequests(client).ToArray();
+                        for (int i = 0; i < requests.Length; i++)
+                        {
+                            byte[] response = handler((requests[i], args));
+
+                            if (requests[i] == requests.Last())
+                            {
+                                response = response.Concat(EncodeResponse($"{_ok}\r\nConnection: close\r\n\r\n")).ToArray();
+                            }
+
+                            WriteResponse(client, response);
+                            Console.WriteLine("Response sent...");
+                        }
+
+                        foreach (Request req in requests)
                         {
                             byte[] response = handler((req, args));
 
