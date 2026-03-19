@@ -240,13 +240,20 @@ namespace codecrafters_http_server.src
             string fullPath = Path.Combine(directory, filePath);
             Console.WriteLine(fullPath);
 
-            if (!File.Exists(fullPath))
-            {               
+            if (File.Exists(fullPath))
+            {
+                string content = File.ReadAllText(fullPath);
+                return $"{_ok}\r\nContent-Type: application/octet-stream\r\nContent-Length: {content.Length}\r\n\r\n{content}";
+            }
+            else if (!File.Exists(fullPath))
+            {
                 File.WriteAllText(fullPath, body);
                 return $"{_created}\r\n\r\n";
             }
-
-            return BuildNotFoundResponse();
+            else
+            {
+                return BuildNotFoundResponse();
+            }
         }
 
         private string BuildNotFoundResponse()
