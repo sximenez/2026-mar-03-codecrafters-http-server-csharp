@@ -267,7 +267,7 @@ namespace codecrafters_http_server.src
             public string[] Lines { get; private set; } = Array.Empty<string>();
             public string Path { get; private set; } = string.Empty;
             public string BodyText { get; private set; } = string.Empty;
-            public string Compression { get; private set; } = string.Empty;
+            public string[] Compression { get; private set; } = Array.Empty<string>();
 
             public static Request Parse(string request)
             {
@@ -280,7 +280,11 @@ namespace codecrafters_http_server.src
                     Path = firstLineParts[1],
                     Lines = lines,
                     BodyText = lines.Length > 1 ? lines[^1] : string.Empty,
-                    Compression = lines.FirstOrDefault(line => line.StartsWith("Accept-Encoding:"))?.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1] ?? string.Empty
+                    Compression = lines.FirstOrDefault(line => line.StartsWith("Accept-Encoding:"))?
+                        .Split(':', StringSplitOptions.RemoveEmptyEntries)[1]
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => s.Trim())
+                        .ToArray() ?? Array.Empty<string>()
                 };
             }
         }
