@@ -376,7 +376,15 @@ namespace codecrafters_http_server.src
         {
             Console.WriteLine(data.request);
 
-            string dir = ExtractArgument(data.args, "--directory");
+            string dir = string.Empty;
+            for (int i = 0; i < data.args.Length - 1; i++)
+            {
+                if (data.args[i] == "--directory")
+                {
+                    dir = data.args[i + 1];
+                    break;
+                }
+            }
 
             byte[] result = data.request.Path switch
             {
