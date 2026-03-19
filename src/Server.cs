@@ -234,6 +234,33 @@ namespace codecrafters_http_server.src
             };
         }
 
+        internal string ChallengeNine_MultipleCompression((string request, string[] args) data)
+        {
+            Console.WriteLine(data.request);
+
+            string dir = string.Empty;
+            for (int i = 0; i < data.args.Length - 1; i++)
+            {
+                if (data.args[i] == "--directory")
+                {
+                    dir = data.args[i + 1];
+                    break;
+                }
+            }
+
+            Request request = Request.Parse(data.request);
+
+            return request.Path switch
+            {
+                "/" => $"{_ok}\r\n\r\n",
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(request, x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
+                { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
+                { } x when request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(request.Path.Substring(7), dir, request.BodyText),
+                _ => BuildNotFoundResponse()
+            };
+        }
+
         private class Request
         {
             public string HttpVerb { get; private set; } = string.Empty;
