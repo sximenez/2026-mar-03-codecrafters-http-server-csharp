@@ -188,6 +188,8 @@ namespace codecrafters_http_server.src
                         buffer[^1] == (byte)'\n')
                     {
                         string requestStr = Encoding.UTF8.GetString(buffer.ToArray());
+                        Console.WriteLine(requestStr);
+
                         yield return Request.Parse(requestStr);
                         buffer.Clear();
                     }
