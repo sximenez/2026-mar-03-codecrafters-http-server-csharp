@@ -241,9 +241,9 @@ namespace codecrafters_http_server.src
             Console.WriteLine(fullPath);
 
             if (!File.Exists(fullPath))
-            {
+            {               
                 File.WriteAllText(fullPath, body);
-                return _created;
+                return $"{_created}\r\n\r\n";
             }
 
             return BuildNotFoundResponse();
