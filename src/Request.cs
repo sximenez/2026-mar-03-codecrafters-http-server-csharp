@@ -16,7 +16,7 @@
 
         public static IEnumerable<Request> ParseFromCall(string requestStr)
         {
-            string[] calls = requestStr.Split("\r\n\r\n", StringSplitOptions.RemoveEmptyEntries);
+            string[] calls = requestStr.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             foreach (string call in calls)
             {
                 Console.WriteLine($"Received call: {call}");
