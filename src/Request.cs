@@ -17,11 +17,11 @@
         public static IEnumerable<Request> ParseFromCall(string requestStr)
         {
             string[] calls = requestStr.Split("\r\n\r\n", StringSplitOptions.RemoveEmptyEntries);
-            string[] rows = requestStr.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-
             List<Request> requests = new List<Request>();
+
             foreach (string call in calls)
             {
+                string[] rows = call.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
                 Request request = new Request
                 {
                     Verb = rows[0].Split(' ')[0],
