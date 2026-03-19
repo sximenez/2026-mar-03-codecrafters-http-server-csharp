@@ -197,6 +197,8 @@ namespace codecrafters_http_server.src
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
             Console.WriteLine(path);
+            
+            string httpVerb = data.request.Split(" ", StringSplitOptions.RemoveEmptyEntries)[0];            
             string bodyText = lines[^1];
             Console.WriteLine(bodyText);
 
@@ -205,7 +207,8 @@ namespace codecrafters_http_server.src
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when x.StartsWith("/files/") => BuildBodyResponse(path.Substring(7), dir, bodyText),
+                { } x when httpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(path.Substring(7), dir),
+                { } x when httpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(path.Substring(7), dir, bodyText),
                 _ => BuildNotFoundResponse()
             };
         }
@@ -240,20 +243,13 @@ namespace codecrafters_http_server.src
             string fullPath = Path.Combine(directory, filePath);
             Console.WriteLine(fullPath);
 
-            if (File.Exists(fullPath))
-            {
-                string content = File.ReadAllText(fullPath);
-                return $"{_ok}\r\nContent-Type: application/octet-stream\r\nContent-Length: {content.Length}\r\n\r\n{content}";
-            }
-            else if (!File.Exists(fullPath))
-            {
+            if (!File.Exists(fullPath))
+            {               
                 File.WriteAllText(fullPath, body);
                 return $"{_created}\r\n\r\n";
             }
-            else
-            {
-                return BuildNotFoundResponse();
-            }
+
+            return BuildNotFoundResponse();
         }
 
         private string BuildNotFoundResponse()
