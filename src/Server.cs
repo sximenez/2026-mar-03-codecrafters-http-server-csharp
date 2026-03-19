@@ -27,7 +27,7 @@ namespace codecrafters_http_server.src
             {
                 using Socket client = _listener.AcceptSocket();
 
-                string request = ReadRequest(client);
+                string request = ReadRequestStr(client);
                 string response = handler(request);
                 byte[] encodedResponse = EncodeResponse(response);
 
@@ -48,7 +48,7 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        string request = ReadRequest(client);
+                        string request = ReadRequestStr(client);
                         string response = handler(request);
                         byte[] encodedResponse = EncodeResponse(response);
 
@@ -71,7 +71,7 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        string request = ReadRequest(client);
+                        string request = ReadRequestStr(client);
 
                         string response = handler((request, args));
                         byte[] encodedResponse = EncodeResponse(response);
@@ -95,7 +95,7 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        string request = ReadRequest(client);
+                        string request = ReadRequestStr(client);
                         byte[] response = handler((request, args));
 
                         WriteResponse(client, response);
@@ -126,7 +126,7 @@ namespace codecrafters_http_server.src
                         for (int i = 0; i < requests.Length; i++)
                         {
                             byte[] response = handler((requests[i], args));
-                            Console.WriteLine(response);
+                            Console.WriteLine(Encoding.UTF8.GetString(response));
 
                             bool shouldClose = requests[i].Headers.TryGetValue("Connection", out string? connectionValue) && connectionValue.Equals("close", StringComparison.OrdinalIgnoreCase);
 
@@ -143,43 +143,33 @@ namespace codecrafters_http_server.src
             }
         }
 
-        internal static string ReadRequest(Socket socket)
+        internal static string ReadRequestStr(Socket socket)
         {
             byte[] buffer = new byte[1024];
             int bytes = socket.Receive(buffer);
             return Encoding.UTF8.GetString(buffer, 0, bytes);
         }
 
+        internal static Request ReadRequest(Socket socket)
+        {
+            byte[] buffer = new byte[1024];
+            int bytes = socket.Receive(buffer);
+            string request = Encoding.UTF8.GetString(buffer, 0, bytes);
+            return Request.Parse(request);
+        }
+
         private static IEnumerable<Request> ReadRequests(Socket client)
         {
-            List<byte> buffer = new List<byte>();
-            byte[] tempBuffer = new byte[1024];
-
             while (true)
             {
-                int bytes = client.Receive(tempBuffer);
-                if (bytes == 0)
+                Request request = ReadRequest(client);
+
+                if (request == null)
                 {
-                    yield break; // Connection closed
+                    yield break;
                 }
 
-                for (int i = 0; i < bytes; i++)
-                {
-                    buffer.Add(tempBuffer[i]);
-
-                    // Check for \r\n\r\n (end of headers)
-                    if (buffer.Count >= 4 &&
-                        buffer[^4] == (byte)'\r' &&
-                        buffer[^3] == (byte)'\n' &&
-                        buffer[^2] == (byte)'\r' &&
-                        buffer[^1] == (byte)'\n')
-                    {
-                        string requestStr = Encoding.UTF8.GetString(buffer.ToArray());
-                        yield return Request.Parse(requestStr);
-
-                        buffer.Clear();
-                    }
-                }
+                yield return request;
             }
         }
 
