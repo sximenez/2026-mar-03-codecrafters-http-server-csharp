@@ -118,27 +118,21 @@ namespace codecrafters_http_server.src
                     using (client)
                     {
                         Console.WriteLine("Client connected...");
-
-                        Request[] requests = ReadRequests(client).ToArray();
-                        foreach (var req in requests)
+                        foreach (Request request in ReadRequests(client))
                         {
-                            Console.WriteLine(req.Headers);
-                        }
+                            Console.WriteLine("Processing request inside foreach");
+                            byte[] response = handler((request, args));
 
-                        for (int i = 0; i < requests.Length; i++)
-                        {
-                            byte[] response = handler((requests[i], args));
-                            Console.WriteLine(Encoding.UTF8.GetString(response));
-
-                            bool shouldClose = requests[i].Headers.TryGetValue("Connection", out string? connectionValue) && connectionValue.Equals("close", StringComparison.OrdinalIgnoreCase);
-
-                            if (shouldClose)
-                            {
-                                break;
-                            }
+                            bool shouldClose = request.Headers.TryGetValue("Connection", out string? connectionValue) && connectionValue.Equals("close", StringComparison.OrdinalIgnoreCase);
 
                             WriteResponse(client, response);
                             Console.WriteLine("Response sent...");
+
+                            if (shouldClose)
+                            {
+                                Console.WriteLine("Closing connection as per request header...");
+                                break;
+                            }
                         }
                     }
                 });
@@ -154,45 +148,22 @@ namespace codecrafters_http_server.src
 
         private static IEnumerable<Request> ReadRequests(Socket client)
         {
-            List<byte> buffer = new List<byte>();
-            byte[] tempBuffer = new byte[1024];
-
             while (true)
             {
-                Console.WriteLine("Processing request...");
-
-                int bytes;
-                try
+                string requestText = ReadRequest(client);
+                if (string.IsNullOrEmpty(requestText))
                 {
-                    bytes = client.Receive(tempBuffer);
-                }
-                catch (SocketException)
-                {
-                    yield break;
+                    break;
                 }
 
-                if (bytes <= 0)
+                Request[] requests = requestText.Split("\r\n\r\n", StringSplitOptions.RemoveEmptyEntries)
+                    .Select(Request.Parse)
+                    .ToArray();
+
+                foreach (Request request in requests)
                 {
-                    yield break;
-                }
-
-                for (int i = 0; i < bytes; i++)
-                {
-                    buffer.Add(tempBuffer[i]);
-
-                    // Check for end of headers
-                    if (buffer.Count >= 4 &&
-                        buffer[^4] == (byte)'\r' &&
-                        buffer[^3] == (byte)'\n' &&
-                        buffer[^2] == (byte)'\r' &&
-                        buffer[^1] == (byte)'\n')
-                    {
-                        string requestStr = Encoding.UTF8.GetString(buffer.ToArray());
-                        Console.WriteLine(requestStr);
-
-                        yield return Request.Parse(requestStr);
-                        buffer.Clear();
-                    }
+                    Console.WriteLine($"Received request: {request.HttpVerb} {request.Path}");
+                    yield return request;
                 }
             }
         }
