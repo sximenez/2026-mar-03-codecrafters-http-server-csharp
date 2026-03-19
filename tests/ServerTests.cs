@@ -50,10 +50,10 @@ namespace codecrafters_http_server.tests
         public void ChallengeFour_ReadHeader_ShouldReturnExpected(string request, string expected)
         {
             // Act
-            string actual = _sut.ChallengeFour_ReadHeader(request);
+            byte[] actual = _sut.ChallengeFour_ReadHeader(request);
 
             // Assert
-            Assert.Equal(expected, actual);
+            Assert.Equal(expected, actual.ToString());
         }
     }
 }
