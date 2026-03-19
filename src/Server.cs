@@ -10,6 +10,7 @@ namespace codecrafters_http_server.src
     {
         public readonly TcpListener _listener;
         private readonly string _ok = $"HTTP/1.1 200 OK";
+        private readonly string _okClose = $"HTTP/1.1 200 OK\r\nConnection: close";
         private readonly string _created = "HTTP/1.1 201 Created";
         private readonly string _badRequest = $"HTTP/1.1 404 Not Found";
 
@@ -123,7 +124,7 @@ namespace codecrafters_http_server.src
                             Console.WriteLine("Processing request inside foreach");
                             byte[] response = handler((request, args));
                             WriteResponse(client, response);
-                            
+
                             Console.WriteLine("Response sent...");
 
                             if (request.ShouldClose)
@@ -389,9 +390,10 @@ namespace codecrafters_http_server.src
 
             if (data.request.ShouldClose)
             {
-                string closeResponse = $"Connection: close\r\n";
-                string resultStr = Encoding.UTF8.GetString(result);
-                result = Encoding.UTF8.GetBytes(string.Concat(closeResponse + resultStr));
+                Console.WriteLine("Adding Connection: close header to response...");
+                string responseStr = Encoding.UTF8.GetString(result);
+                responseStr = responseStr.Replace(_ok, _okClose);
+                return EncodeResponse(responseStr);
             }
 
             return result;
@@ -424,7 +426,7 @@ namespace codecrafters_http_server.src
                         .Split(',', StringSplitOptions.RemoveEmptyEntries)
                         .Select(s => s.Trim())
                         .ToArray() ?? Array.Empty<string>(),
-                    
+
                     ShouldClose = lines.Any(line => line.StartsWith("Connection:") && line.Split(':', StringSplitOptions.RemoveEmptyEntries)[1].Trim().Equals("close", StringComparison.OrdinalIgnoreCase))
                 };
             }
