@@ -122,13 +122,11 @@ namespace codecrafters_http_server.src
                         {
                             Console.WriteLine("Processing request inside foreach");
                             byte[] response = handler((request, args));
-
-                            bool shouldClose = request.Headers.TryGetValue("Connection", out string? connectionValue) && connectionValue.Equals("close", StringComparison.OrdinalIgnoreCase);
-
                             WriteResponse(client, response);
+
                             Console.WriteLine("Response sent...");
 
-                            if (shouldClose)
+                            if (request.ShouldClose)
                             {
                                 Console.WriteLine("Closing connection as per request header...");
                                 break;
@@ -150,13 +148,13 @@ namespace codecrafters_http_server.src
         {
             while (true)
             {
-                string requestText = ReadRequest(client);
-                if (string.IsNullOrEmpty(requestText))
+                string requestStr = ReadRequest(client);
+                if (string.IsNullOrEmpty(requestStr))
                 {
                     break;
                 }
 
-                Request[] requests = requestText.Split("\r\n\r\n", StringSplitOptions.RemoveEmptyEntries)
+                Request[] requests = requestStr.Split("\r\n\r\n", StringSplitOptions.RemoveEmptyEntries)
                     .Select(Request.Parse)
                     .ToArray();
 
@@ -398,6 +396,7 @@ namespace codecrafters_http_server.src
             public string Path { get; private set; } = string.Empty;
             public string BodyText { get; private set; } = string.Empty;
             public string[] Compression { get; private set; } = Array.Empty<string>();
+            public bool ShouldClose { get; private set; } = false;
 
             public static Request Parse(string request)
             {
@@ -415,7 +414,9 @@ namespace codecrafters_http_server.src
                         .Split(':', StringSplitOptions.RemoveEmptyEntries)[1]
                         .Split(',', StringSplitOptions.RemoveEmptyEntries)
                         .Select(s => s.Trim())
-                        .ToArray() ?? Array.Empty<string>()
+                        .ToArray() ?? Array.Empty<string>(),
+
+                    ShouldClose = lines.Any(line => line.StartsWith("Connection:") && line.Split(':', StringSplitOptions.RemoveEmptyEntries)[1].Trim().Equals("close", StringComparison.OrdinalIgnoreCase))
                 };
             }
 
@@ -458,7 +459,11 @@ namespace codecrafters_http_server.src
             {
                 byte[] compressedValue = CompressResponse(value);
 
-                string headers = $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {compressedValue.Length}\r\n\r\n";
+                string headers = $"{_ok}\r\n" +
+                    $"Content-Type: text/plain\r\n" +
+                    $"Content-Encoding: gzip\r\n" +
+                    $"{(request.ShouldClose ? "Connection: close" : "")}" +
+                    $"Content-Length: {compressedValue.Length}\r\n\r\n";
 
                 byte[] headerBytes = EncodeResponse(headers);
                 return headerBytes.Concat(compressedValue).ToArray();
