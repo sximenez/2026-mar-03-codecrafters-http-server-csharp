@@ -104,8 +104,8 @@ namespace codecrafters_http_server.src
                 });
             }
         }
-        
-        public void RunConcurrentOpen(Func<(string, string[]), byte[]> handler, string[] args)
+
+        public void RunConcurrentOpen(Func<(Request, string[]), byte[]> handler, string[] args)
         {
             _listener.Start();
             Console.WriteLine("Server is running...");
@@ -126,7 +126,7 @@ namespace codecrafters_http_server.src
                         Request requestObject = Request.Parse(request);
                         Console.WriteLine($"Request object: HttpVerb={requestObject.HttpVerb}, Path={requestObject.Path}, BodyText={requestObject.BodyText}");
 
-                        byte[] response = handler((request, args));
+                        byte[] response = handler((requestObject, args));
 
                         WriteResponse(client, response);
                         Console.WriteLine("Response sent...");
@@ -347,25 +347,24 @@ namespace codecrafters_http_server.src
             };
         }
 
-        internal byte[] ChallengeEleven_PersistentConnections((string request, string[] args) data)
+        internal byte[] ChallengeEleven_PersistentConnections((Request request, string[] args) data)
         {
             Console.WriteLine(data.request);
 
-            string dir = ExtractArgument(data.args, "--directory");            
-                 
+            string dir = ExtractArgument(data.args, "--directory");
 
-            return request.Path switch
+            return data.request.Path switch
             {
                 "/" => EncodeResponse($"{_ok}\r\n\r\n"),
-                { } x when x.StartsWith("/echo/") => BuildEchoResponse(request, x.Substring(6)),
-                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
-                { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
-                { } x when request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(request.Path.Substring(7), dir, request.BodyText),
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(data.request, x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(data.request.Lines),
+                { } x when data.request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(data.request.Path.Substring(7), dir),
+                { } x when data.request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(data.request.Path.Substring(7), dir, data.request.BodyText),
                 _ => BuildNotFoundResponse()
             };
         }
 
-        private class Request
+        public class Request
         {
             public string HttpVerb { get; private set; } = string.Empty;
             public string[] Lines { get; private set; } = Array.Empty<string>();
