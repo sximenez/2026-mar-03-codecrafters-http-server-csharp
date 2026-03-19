@@ -11,7 +11,7 @@ namespace codecrafters_http_server.tests
         public void Ok_ShouldCreateResponseWithStatus200()
         {
             // Arrange
-            Request request = Request.ParseFromString(_requestStr);
+            Request request = Request.ParseFromCall(_requestStr).First();
 
             // Act
             Response response = Response.Ok(request);
@@ -31,7 +31,7 @@ namespace codecrafters_http_server.tests
         public void Created_ShouldCreateResponseWithStatus201()
         {
             // Arrange
-            Request request = Request.ParseFromString(_requestStr);
+            Request request = Request.ParseFromCall(_requestStr).First();
 
             // Act
             Response response = Response.Created(request);
@@ -45,7 +45,7 @@ namespace codecrafters_http_server.tests
         public void NotFound_ShouldCreateResponseWithStatus404()
         {
             // Arrange
-            Request request = Request.ParseFromString(_requestStr);
+            Request request = Request.ParseFromCall(_requestStr).First();
 
             // Act
             Response response = Response.NotFound(request);

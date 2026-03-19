@@ -12,7 +12,7 @@ namespace codecrafters_http_server.tests
             string requestStr = "POST /submit HTTP/1.1\r\nHost: example.com\r\nUser-Agent: TestAgent/1.0\r\nContent-Type: application/json\r\nContent-Length: 18\r\nAccept-Encoding: gzip, deflate\r\nConnection: keep-alive\r\n\r\n{\"key\":\"value\"}";
 
             // Act
-            Request request = Request.ParseFromString(requestStr);
+            Request request = Request.ParseFromCall(requestStr).First();
 
             // Assert
             Assert.Equal("POST", request.Verb);

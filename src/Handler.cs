@@ -39,18 +39,19 @@ namespace codecrafters_http_server.src
             };
         }
 
-        private static Request ReceiveRequest(Socket socket)
-        {
-            byte[] buffer = new byte[1024];
-            int bytes = socket.Receive(buffer);
-            return Request.ParseFromString(Encoding.UTF8.GetString(buffer, 0, bytes));
-        }
-
         private static IEnumerable<Request> ReceiveRequests(Socket socket)
         {
             while (true)
             {
-                yield return ReceiveRequest(socket);
+                byte[] buffer = new byte[1024];
+                int bytes = socket.Receive(buffer);
+                string requestStr = Encoding.UTF8.GetString(buffer, 0, bytes);
+
+                IEnumerable<Request> requests = Request.ParseFromCall(requestStr);
+                foreach (Request request in requests)
+                {
+                    yield return request;
+                }
             }
         }
 
