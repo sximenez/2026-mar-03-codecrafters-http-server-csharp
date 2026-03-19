@@ -119,7 +119,7 @@ namespace codecrafters_http_server.src
                     {
                         Request[] requests = ReadRequests(client).ToArray();
                         for (int i = 0; i < requests.Length; i++)
-                        {                            
+                        {
                             byte[] response = handler((requests[i], args));
 
                             bool shouldClose = requests[i].Headers.TryGetValue("Connection", out string? connectionValue) && connectionValue.Equals("close", StringComparison.OrdinalIgnoreCase);
@@ -398,7 +398,7 @@ namespace codecrafters_http_server.src
 
                 return new Request
                 {
-                    Headers = ParseHeaders(lines);
+                    Headers = ParseHeaders(lines),
                     HttpVerb = firstLineParts[0],
                     Path = firstLineParts[1],
                     Lines = lines,
