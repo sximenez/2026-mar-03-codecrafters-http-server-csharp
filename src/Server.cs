@@ -122,22 +122,23 @@ namespace codecrafters_http_server.src
                         {
                             byte[] response = handler((requests[i], args));
 
-                            if (requests[i] == requests.Last())
+                            if (requests[i].Lines.Contains("Connection : close"))
                             {
                                 response = response.Concat(EncodeResponse($"\r\nConnection: close\r\n\r\n")).ToArray();
+                                return;
                             }
 
                             WriteResponse(client, response);
                             Console.WriteLine("Response sent...");
                         }
 
-                        foreach (Request req in requests)
+                        /*foreach (Request req in requests)
                         {
                             byte[] response = handler((req, args));
 
                             WriteResponse(client, response);
                             Console.WriteLine("Response sent...");
-                        }
+                        }*/
                     }
                 });
             }
