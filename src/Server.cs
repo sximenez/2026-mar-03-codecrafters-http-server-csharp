@@ -161,8 +161,6 @@ namespace codecrafters_http_server.src
 
                 foreach (Request request in requests)
                 {
-                    request.BodyText = ExtractBodyText(request.Headers, client);
-
                     Console.WriteLine($"Received request: {request.HttpVerb} {request.Path}");
                     yield return request;
                 }
@@ -407,7 +405,7 @@ namespace codecrafters_http_server.src
             public string HttpVerb { get; private set; } = string.Empty;
             public string[] Lines { get; private set; } = Array.Empty<string>();
             public string Path { get; private set; } = string.Empty;
-            public string BodyText { get; set; } = string.Empty;
+            public string BodyText { get; private set; } = string.Empty;
             public string[] Compression { get; private set; } = Array.Empty<string>();
             public bool ShouldClose { get; private set; } = false;
 
@@ -424,6 +422,7 @@ namespace codecrafters_http_server.src
                     HttpVerb = firstLineParts[0],
                     Path = firstLineParts[1],
                     Lines = lines,
+                    BodyText = lines.Length > 1 ? lines[^1] : string.Empty,
                     Compression = lines.FirstOrDefault(line => line.StartsWith("Accept-Encoding:"))?
                         .Split(':', StringSplitOptions.RemoveEmptyEntries)[1]
                         .Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -551,20 +550,6 @@ namespace codecrafters_http_server.src
             }
 
             return output;
-        }
-
-        private static string ExtractBodyText(Dictionary<string, string> headers, Socket client)
-        {
-            int contentLength = int.Parse(headers["Content-Length"]);
-            byte[] bodyBytes = new byte[contentLength];
-            int totalRead = 0;
-
-            while (totalRead < contentLength)
-            {
-                totalRead += client.Receive(bodyBytes, totalRead, contentLength - totalRead, SocketFlags.None);
-            }
-
-            return Encoding.UTF8.GetString(bodyBytes);
         }
     }
 }
