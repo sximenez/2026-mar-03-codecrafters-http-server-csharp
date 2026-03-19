@@ -122,10 +122,13 @@ namespace codecrafters_http_server.src
                         {
                             byte[] response = handler((requests[i], args));
 
-                            if (requests[i].Lines.Contains("Connection : close"))
+                            bool shouldClose = requests[i].Lines.Any(line => line.StartsWith("Connection:") && line.Contains("close"));
+
+                            if (shouldClose)
                             {
-                                response = response.Concat(EncodeResponse($"\r\nConnection: close\r\n\r\n")).ToArray();
-                                return;
+                                string responseWithClose = Encoding.UTF8.GetString(response).Replace("\r\n\r\n", "\r\nConnection: close\r\n\r\n");
+                                WriteResponse(client, EncodeResponse(responseWithClose));
+                                break;
                             }
 
                             WriteResponse(client, response);
