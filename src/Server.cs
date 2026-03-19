@@ -6,7 +6,7 @@ using Xunit.Internal;
 
 namespace codecrafters_http_server.src
 {
-    public class Server : IServer
+    public class Server
     {
         public readonly TcpListener _listener;
         private readonly string _ok = $"HTTP/1.1 200 OK";
@@ -105,16 +105,21 @@ namespace codecrafters_http_server.src
             }
         }
 
-        public string ReadRequest(Socket socket)
+        internal string ReadRequest(Socket socket)
         {
             byte[] buffer = new byte[1024];
             int bytes = socket.Receive(buffer);
             return Encoding.UTF8.GetString(buffer, 0, bytes);
         }
 
-        public void WriteResponse(Socket socket, byte[] response)
+        internal void WriteResponse(Socket socket, byte[] response)
         {
             socket.Send(response);
+        }
+
+        internal byte[] EncodeResponse(string response)
+        {
+            return Encoding.UTF8.GetBytes(response);
         }
 
         internal string ChallengeOne_RespondWith200()
@@ -406,11 +411,6 @@ namespace codecrafters_http_server.src
         {
             string headers = $"{_badRequest}\r\nContent-Length: 0\r\n\r\n";
             return EncodeResponse(headers);
-        }
-
-        private static byte[] EncodeResponse(string response)
-        {
-            return Encoding.UTF8.GetBytes(response);
         }
 
         private static byte[] CompressResponse(string value)

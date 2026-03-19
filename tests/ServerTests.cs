@@ -53,7 +53,7 @@ namespace codecrafters_http_server.tests
             byte[] actual = _sut.ChallengeFour_ReadHeader(request);
 
             // Assert
-            Assert.Equal(expected, actual.ToString());
+            Assert.Equal(_sut.EncodeResponse(expected), actual);
         }
     }
 }
