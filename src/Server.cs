@@ -27,7 +27,7 @@ namespace codecrafters_http_server.src
             {
                 using Socket client = _listener.AcceptSocket();
 
-                string request = ReadRequestStr(client);
+                string request = ReadRequest(client);
                 string response = handler(request);
                 byte[] encodedResponse = EncodeResponse(response);
 
@@ -48,7 +48,7 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        string request = ReadRequestStr(client);
+                        string request = ReadRequest(client);
                         string response = handler(request);
                         byte[] encodedResponse = EncodeResponse(response);
 
@@ -71,7 +71,7 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        string request = ReadRequestStr(client);
+                        string request = ReadRequest(client);
 
                         string response = handler((request, args));
                         byte[] encodedResponse = EncodeResponse(response);
@@ -95,7 +95,7 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        string request = ReadRequestStr(client);
+                        string request = ReadRequest(client);
                         byte[] response = handler((request, args));
 
                         WriteResponse(client, response);
@@ -145,35 +145,53 @@ namespace codecrafters_http_server.src
             }
         }
 
-        internal static string ReadRequestStr(Socket socket)
+        internal static string ReadRequest(Socket socket)
         {
             byte[] buffer = new byte[1024];
             int bytes = socket.Receive(buffer);
             return Encoding.UTF8.GetString(buffer, 0, bytes);
         }
 
-        internal static Request ReadRequest(Socket socket)
-        {
-            byte[] buffer = new byte[1024];
-            int bytes = socket.Receive(buffer);
-            string request = Encoding.UTF8.GetString(buffer, 0, bytes);
-            return Request.Parse(request);
-        }
-
         private static IEnumerable<Request> ReadRequests(Socket client)
         {
+            List<byte> buffer = new List<byte>();
+            byte[] tempBuffer = new byte[1024];
+
             while (true)
             {
                 Console.WriteLine("Processing request...");
-                Request request = ReadRequest(client);
 
-                Console.WriteLine(string.Join("|", request.Lines));
-                if (request == null)
+                int bytes;
+                try
+                {
+                    bytes = client.Receive(tempBuffer);
+                }
+                catch (SocketException)
                 {
                     yield break;
                 }
 
-                yield return request;
+                if (bytes <= 0)
+                {
+                    yield break;
+                }
+
+                for (int i = 0; i < bytes; i++)
+                {
+                    buffer.Add(tempBuffer[i]);
+
+                    // Check for end of headers
+                    if (buffer.Count >= 4 &&
+                        buffer[^4] == (byte)'\r' &&
+                        buffer[^3] == (byte)'\n' &&
+                        buffer[^2] == (byte)'\r' &&
+                        buffer[^1] == (byte)'\n')
+                    {
+                        string requestStr = Encoding.UTF8.GetString(buffer.ToArray());
+                        yield return Request.Parse(requestStr);
+                        buffer.Clear();
+                    }
+                }
             }
         }
 
