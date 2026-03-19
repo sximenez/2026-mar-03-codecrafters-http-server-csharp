@@ -300,7 +300,9 @@ namespace codecrafters_http_server.src
         {
             if (request.Compression.Contains("gzip"))
             {
-                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {value.Length}\r\n\r\n{CompressResponse(value)}";
+                byte[] compressedValue = CompressResponse(value);
+
+                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {compressedValue.Length}\r\n\r\n{compressedValue}";
             }
 
             return BuildEchoResponse(value);
