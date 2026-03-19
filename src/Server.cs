@@ -117,6 +117,8 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
+                        Console.WriteLine("Client connected...");
+
                         Request[] requests = ReadRequests(client).ToArray();
                         foreach (var req in requests)
                         {
@@ -162,6 +164,7 @@ namespace codecrafters_http_server.src
         {
             while (true)
             {
+                Console.WriteLine("Processing request...");
                 Request request = ReadRequest(client);
 
                 if (request == null)
