@@ -1,6 +1,8 @@
 using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection.PortableExecutable;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Xunit.Internal;
 
@@ -413,6 +415,8 @@ namespace codecrafters_http_server.src
             {
                 string[] lines = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
                 string[] firstLineParts = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                Console.WriteLine(string.Join("|", lines));
 
                 return new Request
                 {
