@@ -105,7 +105,7 @@ namespace codecrafters_http_server.src
             }
         }
 
-        public void RunConcurrentOpen(Func<(Request, string[]), byte[]> handler, string[] args)
+        public void RunConcurrent(Func<(Request, string[]), byte[]> handler, string[] args)
         {
             _listener.Start();
             Console.WriteLine("Server is running...");
@@ -117,19 +117,13 @@ namespace codecrafters_http_server.src
                 {
                     using (client)
                     {
-                        string request = ReadRequest(client);
-                        Console.WriteLine(request);
+                        foreach (Request req in ReadRequests(client))
+                        {
+                            byte[] response = handler((req, args));
 
-                        bool hasNext = ExtractArgument(args, "--next") == "true";
-                        Console.WriteLine($"Has next: {hasNext}");
-
-                        Request requestObject = Request.Parse(request);
-                        Console.WriteLine($"Request object: HttpVerb={requestObject.HttpVerb}, Path={requestObject.Path}, BodyText={requestObject.BodyText}");
-
-                        byte[] response = handler((requestObject, args));
-
-                        WriteResponse(client, response);
-                        Console.WriteLine("Response sent...");
+                            WriteResponse(client, response);
+                            Console.WriteLine("Response sent...");
+                        }
                     }
                 });
             }
@@ -140,6 +134,22 @@ namespace codecrafters_http_server.src
             byte[] buffer = new byte[1024];
             int bytes = socket.Receive(buffer);
             return Encoding.UTF8.GetString(buffer, 0, bytes);
+        }
+
+        private static IEnumerable<Request> ReadRequests(Socket client)
+        {
+            while (true)
+            {
+                byte[] buffer = new byte[1024];
+                int bytes = client.Receive(buffer);
+                if (bytes == 0)
+                {
+                    break;
+                }
+
+                string requestString = Encoding.UTF8.GetString(buffer, 0, bytes);
+                yield return Request.Parse(requestString);
+            }
         }
 
         internal static void WriteResponse(Socket socket, byte[] response)
@@ -474,7 +484,7 @@ namespace codecrafters_http_server.src
             }
         }
 
-        private string ExtractArgument(string[] args, string flag)
+        private static string ExtractArgument(string[] args, string flag)
         {
             string output = string.Empty;
             for (int i = 0; i < args.Length - 1; i++)
