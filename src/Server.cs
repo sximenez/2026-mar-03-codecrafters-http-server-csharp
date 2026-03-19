@@ -1,6 +1,8 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using Xunit.Internal;
 
 namespace codecrafters_http_server.src
 {
@@ -298,7 +300,7 @@ namespace codecrafters_http_server.src
         {
             if (request.Compression.Contains("gzip"))
             {
-                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\n\r\n";
+                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {value.Length}\r\n\r\n{CompressResponse(value)}";
             }
 
             return BuildEchoResponse(value);
@@ -346,6 +348,20 @@ namespace codecrafters_http_server.src
         private static byte[] EncodeResponse(string response)
         {
             return Encoding.UTF8.GetBytes(response);
+        }
+
+        private byte[] CompressResponse(string value)
+        {
+            byte[] inputBytes = Encoding.UTF8.GetBytes(value);
+            using (MemoryStream ms = new MemoryStream())
+            {
+                using (GZipStream gzip = new GZipStream(ms, CompressionLevel.Optimal))
+                {
+                    gzip.Write(inputBytes, 0, inputBytes.Length);
+                }
+
+                return ms.ToArray();
+            }
         }
     }
 }
