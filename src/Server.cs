@@ -123,7 +123,7 @@ namespace codecrafters_http_server.src
                             Console.WriteLine("Processing request inside foreach");
                             byte[] response = handler((request, args));
                             WriteResponse(client, response);
-
+                            
                             Console.WriteLine("Response sent...");
 
                             if (request.ShouldClose)
@@ -377,7 +377,7 @@ namespace codecrafters_http_server.src
 
             string dir = ExtractArgument(data.args, "--directory");
 
-            return data.request.Path switch
+            byte[] result = data.request.Path switch
             {
                 "/" => EncodeResponse($"{_ok}\r\n\r\n"),
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(data.request, x.Substring(6)),
@@ -386,6 +386,15 @@ namespace codecrafters_http_server.src
                 { } x when data.request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(data.request.Path.Substring(7), dir, data.request.BodyText),
                 _ => BuildNotFoundResponse()
             };
+
+            if (data.request.ShouldClose)
+            {
+                string closeResponse = $"Connection: close\r\n";
+                string resultStr = Encoding.UTF8.GetString(result);
+                result = Encoding.UTF8.GetBytes(string.Concat(closeResponse + resultStr));
+            }
+
+            return result;
         }
 
         public class Request
@@ -415,7 +424,7 @@ namespace codecrafters_http_server.src
                         .Split(',', StringSplitOptions.RemoveEmptyEntries)
                         .Select(s => s.Trim())
                         .ToArray() ?? Array.Empty<string>(),
-
+                    
                     ShouldClose = lines.Any(line => line.StartsWith("Connection:") && line.Split(':', StringSplitOptions.RemoveEmptyEntries)[1].Trim().Equals("close", StringComparison.OrdinalIgnoreCase))
                 };
             }
@@ -459,11 +468,7 @@ namespace codecrafters_http_server.src
             {
                 byte[] compressedValue = CompressResponse(value);
 
-                string headers = $"{_ok}\r\n" +
-                    $"Content-Type: text/plain\r\n" +
-                    $"Content-Encoding: gzip\r\n" +
-                    $"{(request.ShouldClose ? "Connection: close" : "")}" +
-                    $"Content-Length: {compressedValue.Length}\r\n\r\n";
+                string headers = $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {compressedValue.Length}\r\n\r\n";
 
                 byte[] headerBytes = EncodeResponse(headers);
                 return headerBytes.Concat(compressedValue).ToArray();
