@@ -133,3 +133,10 @@ Content-Length: 3\r\n         // Header that specifies the size of the response 
 // Response body
 abc                           // The string from the request
 ```
+
+## Compression
+
+`Accept-Encoding` is a header used to specify compression scheme.
+
+The server uses the scheme to compress and sends a `Content-Encoding` header in the response to indicate the compression used.
+

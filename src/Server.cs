@@ -207,12 +207,40 @@ namespace codecrafters_http_server.src
             };
         }
 
+        internal string ChallengeEight_CompressionHeaders((string request, string[] args) data)
+        {
+            Console.WriteLine(data.request);
+
+            string dir = string.Empty;
+            for (int i = 0; i < data.args.Length - 1; i++)
+            {
+                if (data.args[i] == "--directory")
+                {
+                    dir = data.args[i + 1];
+                    break;
+                }
+            }
+
+            Request request = Request.Parse(data.request);
+
+            return request.Path switch
+            {
+                "/" => $"{_ok}\r\n\r\n",
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(request, x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
+                { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
+                { } x when request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(request.Path.Substring(7), dir, request.BodyText),
+                _ => BuildNotFoundResponse()
+            };
+        }
+
         private class Request
         {
             public string HttpVerb { get; private set; } = string.Empty;
             public string[] Lines { get; private set; } = Array.Empty<string>();
             public string Path { get; private set; } = string.Empty;
             public string BodyText { get; private set; } = string.Empty;
+            public string Compression { get; private set; } = string.Empty;
 
             public static Request Parse(string request)
             {
@@ -224,7 +252,8 @@ namespace codecrafters_http_server.src
                     HttpVerb = firstLineParts[0],
                     Path = firstLineParts[1],
                     Lines = lines,
-                    BodyText = lines.Length > 1 ? lines[^1] : string.Empty
+                    BodyText = lines.Length > 1 ? lines[^1] : string.Empty,
+                    Compression = lines.FirstOrDefault(line => line.StartsWith("Accept-Encoding:"))?.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1] ?? string.Empty
                 };
             }
         }
@@ -232,6 +261,16 @@ namespace codecrafters_http_server.src
         private string BuildEchoResponse(string value)
         {
             return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {value.Length}\r\n\r\n{value}";
+        }
+
+        private string BuildEchoResponse(Request request, string value)
+        {
+            if (request.Compression.Contains("gzip"))
+            {
+                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\n\r\n";
+            }
+
+            return BuildEchoResponse(value);
         }
 
         private string BuildUserAgentResponse(string[] lines)
