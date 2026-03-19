@@ -158,7 +158,7 @@ namespace codecrafters_http_server.src
             }
         }
 
-        internal string ChallengeFour_ReadHeader(string request)
+        internal byte[] ChallengeFour_ReadHeader(string request)
         {
             Console.WriteLine(request);
 
@@ -167,19 +167,19 @@ namespace codecrafters_http_server.src
 
             return path switch
             {
-                "/" => $"{_ok}\r\n\r\n",
+                "/" => BuildOkResponse(),
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
                 _ => BuildNotFoundResponse()
             };
         }
 
-        internal string ChallengeFive_ConcurrentConnections(string request)
+        internal byte[] ChallengeFive_ConcurrentConnections(string request)
         {
             return ChallengeFour_ReadHeader(request);
         }
 
-        internal string ChallengeSix_ReturnFile((string request, string[] args) data)
+        internal byte[] ChallengeSix_ReturnFile((string request, string[] args) data)
         {
             string dir = string.Empty;
             for (int i = 0; i < data.args.Length - 1; i++)
@@ -196,7 +196,7 @@ namespace codecrafters_http_server.src
 
             return path switch
             {
-                "/" => $"{_ok}\r\n\r\n",
+                "/" => BuildOkResponse(),
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
                 { } x when x.StartsWith("/files/") => BuildFileResponse(path.Substring(7), dir),
@@ -204,7 +204,7 @@ namespace codecrafters_http_server.src
             };
         }
 
-        internal string ChallengeSeven_ReadBody((string request, string[] args) data)
+        internal byte[] ChallengeSeven_ReadBody((string request, string[] args) data)
         {
             Console.WriteLine(data.request);
 
@@ -222,7 +222,7 @@ namespace codecrafters_http_server.src
 
             return request.Path switch
             {
-                "/" => $"{_ok}\r\n\r\n",
+                "/" => BuildOkResponse(),
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
                 { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
@@ -231,7 +231,7 @@ namespace codecrafters_http_server.src
             };
         }
 
-        internal string ChallengeEight_CompressionHeaders((string request, string[] args) data)
+        internal byte[] ChallengeEight_CompressionHeaders((string request, string[] args) data)
         {
             Console.WriteLine(data.request);
 
@@ -249,7 +249,7 @@ namespace codecrafters_http_server.src
 
             return request.Path switch
             {
-                "/" => $"{_ok}\r\n\r\n",
+                "/" => BuildOkResponse(),
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(request, x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
                 { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
@@ -258,7 +258,7 @@ namespace codecrafters_http_server.src
             };
         }
 
-        internal string ChallengeNine_MultipleCompression((string request, string[] args) data)
+        internal byte[] ChallengeNine_MultipleCompression((string request, string[] args) data)
         {
             Console.WriteLine(data.request);
 
@@ -276,7 +276,7 @@ namespace codecrafters_http_server.src
 
             return request.Path switch
             {
-                "/" => $"{_ok}\r\n\r\n",
+                "/" => BuildOkResponse(),
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(request, x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
                 { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
@@ -304,11 +304,11 @@ namespace codecrafters_http_server.src
             return request.Path switch
             {
                 "/" => EncodeResponse($"{_ok}\r\n\r\n"),
-                { } x when x.StartsWith("/echo/") => BuildEchoResponseByte(request, x.Substring(6)),
-                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponseByte(request.Lines),
-                { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponseByte(request.Path.Substring(7), dir),
-                { } x when request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponseByte(request.Path.Substring(7), dir, request.BodyText),
-                _ => BuildNotFoundResponseByte()
+                { } x when x.StartsWith("/echo/") => BuildEchoResponse(request, x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(request.Lines),
+                { } x when request.HttpVerb == "GET" && x.StartsWith("/files/") => BuildFileResponse(request.Path.Substring(7), dir),
+                { } x when request.HttpVerb == "POST" && x.StartsWith("/files/") => BuildBodyResponse(request.Path.Substring(7), dir, request.BodyText),
+                _ => BuildNotFoundResponse()
             };
         }
 
@@ -340,30 +340,18 @@ namespace codecrafters_http_server.src
             }
         }
 
-        private string BuildEchoResponse(string value)
+        private byte[] BuildOkResponse()
         {
-            return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {value.Length}\r\n\r\n{value}";
+            return EncodeResponse($"{_ok}\r\n\r\n");
         }
 
-        private byte[] BuildEchoResponseByte(string value)
+        private byte[] BuildEchoResponse(string value)
         {
             string headers = $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {value.Length}\r\n\r\n{value}";
             return EncodeResponse(headers);
         }
 
-        private string BuildEchoResponse(Request request, string value)
-        {
-            if (request.Compression.Contains("gzip"))
-            {
-                byte[] compressedValue = CompressResponse(value);
-
-                return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {compressedValue.Length}\r\n\r\n{compressedValue.ToString()}";
-            }
-
-            return BuildEchoResponse(value);
-        }
-
-        private byte[] BuildEchoResponseByte(Request request, string value)
+        private byte[] BuildEchoResponse(Request request, string value)
         {
             if (request.Compression.Contains("gzip"))
             {
@@ -375,37 +363,17 @@ namespace codecrafters_http_server.src
                 return headerBytes.Concat(compressedValue).ToArray();
             }
 
-            return BuildEchoResponseByte(value);
+            return BuildEchoResponse(value);
         }
 
-        private string BuildUserAgentResponse(string[] lines)
-        {
-            string userAgent = lines[2].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
-            return $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {userAgent.Length}\r\n\r\n{userAgent}";
-        }
-
-        private byte[] BuildUserAgentResponseByte(string[] lines)
+        private byte[] BuildUserAgentResponse(string[] lines)
         {
             string userAgent = lines[2].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
             string headers = $"{_ok}\r\nContent-Type: text/plain\r\nContent-Length: {userAgent.Length}\r\n\r\n{userAgent}";
             return EncodeResponse(headers);
         }
 
-        private string BuildFileResponse(string filePath, string directory)
-        {
-            string fullPath = Path.Combine(directory, filePath);
-            Console.WriteLine(fullPath);
-
-            if (File.Exists(fullPath))
-            {
-                string content = File.ReadAllText(fullPath);
-                return $"{_ok}\r\nContent-Type: application/octet-stream\r\nContent-Length: {content.Length}\r\n\r\n{content}";
-            }
-
-            return BuildNotFoundResponse();
-        }
-
-        private byte[] BuildFileResponseByte(string filePath, string directory)
+        private byte[] BuildFileResponse(string filePath, string directory)
         {
             string fullPath = Path.Combine(directory, filePath);
             Console.WriteLine(fullPath);
@@ -417,24 +385,10 @@ namespace codecrafters_http_server.src
                 return EncodeResponse(headers);
             }
 
-            return BuildNotFoundResponseByte();
-        }
-
-        private string BuildBodyResponse(string filePath, string directory, string body)
-        {
-            string fullPath = Path.Combine(directory, filePath);
-            Console.WriteLine(fullPath);
-
-            if (!File.Exists(fullPath))
-            {
-                File.WriteAllText(fullPath, body);
-                return $"{_created}\r\n\r\n";
-            }
-
             return BuildNotFoundResponse();
         }
 
-        private byte[] BuildBodyResponseByte(string filePath, string directory, string body)
+        private byte[] BuildBodyResponse(string filePath, string directory, string body)
         {
             string fullPath = Path.Combine(directory, filePath);
             Console.WriteLine(fullPath);
@@ -445,15 +399,10 @@ namespace codecrafters_http_server.src
                 return EncodeResponse($"{_created}\r\n\r\n");
             }
 
-            return BuildNotFoundResponseByte();
+            return BuildNotFoundResponse();
         }
 
-        private string BuildNotFoundResponse()
-        {
-            return $"{_badRequest}\r\nContent-Length: 0\r\n\r\n";
-        }
-
-        private byte[] BuildNotFoundResponseByte()
+        private byte[] BuildNotFoundResponse()
         {
             string headers = $"{_badRequest}\r\nContent-Length: 0\r\n\r\n";
             return EncodeResponse(headers);
