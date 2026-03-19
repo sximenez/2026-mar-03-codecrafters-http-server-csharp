@@ -195,16 +195,17 @@ namespace codecrafters_http_server.src
             }
 
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-            Console.WriteLine(lines);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
             Console.WriteLine(path);
+            string bodyText = lines[^1];
+            Console.WriteLine(bodyText);
 
             return path switch
             {
                 "/" => $"{_ok}\r\n\r\n",
                 { } x when x.StartsWith("/echo/") => BuildEchoResponse(x.Substring(6)),
                 { } x when x.StartsWith("/user-agent") => BuildUserAgentResponse(lines),
-                { } x when x.StartsWith("/files/") => BuildFileResponse(path.Substring(7), dir),
+                { } x when x.StartsWith("/files/") => BuildBodyResponse(path.Substring(7), dir, bodyText),
                 _ => BuildNotFoundResponse()
             };
         }
@@ -239,7 +240,7 @@ namespace codecrafters_http_server.src
             string fullPath = Path.Combine(directory, filePath);
             Console.WriteLine(fullPath);
 
-            if (File.Exists(fullPath))
+            if (!File.Exists(fullPath))
             {
                 File.WriteAllText(fullPath, body);
                 return _created;
