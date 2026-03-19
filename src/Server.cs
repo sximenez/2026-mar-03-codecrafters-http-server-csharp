@@ -195,7 +195,9 @@ namespace codecrafters_http_server.src
             }
 
             string[] lines = data.request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            Console.WriteLine(lines);
             string path = lines[0].Split(" ", StringSplitOptions.RemoveEmptyEntries)[1];
+            Console.WriteLine(path);
 
             return path switch
             {
