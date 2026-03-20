@@ -140,17 +140,5 @@ namespace codecrafters_http_server.tests
                 Assert.Equal("This is a test body.", response.Body);
             }
         }
-
-        [Fact]
-        public void ParseRequests_ShouldReturnOneRequestPerChunk()
-        {
-            string raw = _requestStr.Replace("/ ", "/echo/hello ") + _requestStr.Replace("/ ", "/user-agent ");
-
-            List<Request> requests = Handler.ParseRequest(raw).ToList();
-
-            Assert.Equal(2, requests.Count);
-            Assert.Equal("/echo/hello", requests[0].Path);
-            Assert.Equal("/user-agent", requests[1].Path);
-        }
     }
 }

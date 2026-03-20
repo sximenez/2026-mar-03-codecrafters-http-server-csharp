@@ -4,6 +4,8 @@
 
 Source : CodeCrafters
 
+---
+
 ## TOC
 
   - [Context](#context)
@@ -15,6 +17,23 @@ Source : CodeCrafters
     - [TCP Three-Way Handshake](#tcp-three-way-handshake)
   - [HTTP Requests](#http-requests)
   - [HTTP Responses](#http-responses)
+  - [Stages](#stages)
+    - [Stage 1 — Bind to a port](#stage-1--bind-to-a-port)
+    - [Stage 2 — Respond with 200](#stage-2--respond-with-200)
+    - [Stage 3 — Extract URL path](#stage-3--extract-url-path)
+    - [Stage 4 — Respond with body](#stage-4--respond-with-body)
+    - [Stage 5 — Read headers](#stage-5--read-headers)
+    - [Stage 6 — Concurrent connections](#stage-6--concurrent-connections)
+    - [Stage 7 — Return a file](#stage-7--return-a-file)
+    - [Stage 8 — Read request body](#stage-8--read-request-body)
+    - [Stage 9 — Compression headers](#stage-9--compression-headers)
+    - [Stage 10 — Gzip compression](#stage-10--gzip-compression)
+    - [Stage 11 — Persistent connections](#stage-11--persistent-connections)
+    - [Stage 12 — Connection closure](#stage-12--connection-closure)
+  - [Architecture](#architecture)
+  - [Conclusion](#conclusion)
+
+---
 
 ## Context
 
@@ -36,6 +55,8 @@ But HTTP/1.1 is foundational, remains active (especially in legacy systems) and 
 | **Latency** | Higher | Lower | Lowest (especially on lossy networks) |
 | **Security** | Optional TLS | Mandatory TLS | Built-in encryption (QUIC) |
 
+---
+
 ## OSI Model
 
 The OSI model provides a framework separating network communication concerns into seven layers:
@@ -49,6 +70,8 @@ The OSI model provides a framework separating network communication concerns int
 | 3 | Network | Routing packets using IP | IP addresses are added to route the data |
 | 2 | Data Link | Transmitting frames over Ethernet | Frames are created with MAC addresses |
 | 1 | Physical | Transmitting bits over a Wi-Fi signal | Bits are sent over Wi-Fi or cable |
+
+---
 
 ## TCP
 
@@ -77,6 +100,23 @@ Modern HTTP/3 uses QUIC, a protocol that runs on UDP but with added reliability.
 | **Speed** | Slower due to overhead | Faster, minimal overhead |
 | **Use Cases** | Web browsing, email, file transfer | DNS, VoIP, online gaming, live streaming |
 
+### TCP Three-Way Handshake
+
+To setup the connection, TCP uses a three-way "handshake":
+
+- Client: “Hi, I’d like to talk.” (**SYN**)
+- Server: “Got it — I’m ready too.” (**SYN-ACK**)
+- Client: “Great, we’re connected.” (**ACK**) 
+
+Only then can data be transferred.
+
+```csharp
+_listener.Start() // Phone is on, waiting for a call
+_listener.AcceptSocket(); // Does handshake and picks up the call
+```
+
+---
+
 ## Sockets
 
 A socket is an endpoint for communication between two machines.
@@ -97,26 +137,25 @@ Servers listen on ports:
 TcpListener server = new TcpListener(IPAddress.Any, 4221);
 ```
 
-### TCP Three-Way Handshake
-
-To setup the connection, TCP uses a three-way "handshake":
-
-- Client: “Hi, I’d like to talk.” (**SYN**)
-- Server: “Got it — I’m ready too.” (**SYN-ACK**)
-- Client: “Great, we’re connected.” (**ACK**) 
-
-Only then can data be transferred.
-
-```csharp
-_listener.Start() // Phone is on, waiting for a call
-_listener.AcceptSocket(); // Does handshake and picks up the call
-```
+---
 
 ## HTTP Requests
 
-```terminal
-GET /echo/abc HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\n
 ```
+GET /echo/abc HTTP/1.1\r\n
+Host: localhost:4221\r\n
+User-Agent: curl/7.64.1\r\n
+Accept: */*\r\n
+\r\n
+```
+
+Structure: `{verb} {path} {version}\r\n{headers}\r\n\r\n{body}`
+
+`\r\n` (CRLF) terminates each line.
+
+A blank line (`\r\n\r\n`) separates headers from body.
+
+---
 
 ## HTTP Responses
 
@@ -134,9 +173,123 @@ Content-Length: 3\r\n         // Header that specifies the size of the response 
 abc                           // The string from the request
 ```
 
+---
+
 ## Compression
 
 `Accept-Encoding` is a header used to specify compression scheme.
 
 The server uses the scheme to compress and sends a `Content-Encoding` header in the response to indicate the compression used.
 
+---
+
+## Stages
+
+### Stage 1 — Bind to a port
+
+```csharp
+TcpListener server = new TcpListener(IPAddress.Any, 4221);
+server.Start();
+Socket client = server.AcceptSocket(); // blocks until a client connects
+```
+
+### Stage 2 — Respond with 200
+
+```
+HTTP/1.1 200 OK\r\n\r\n
+```
+
+### Stage 3 — Extract URL path
+
+```
+GET /unknown HTTP/1.1  →  first token = verb, second = path
+```
+
+### Stage 4 — Respond with body
+
+```
+GET /echo/hello  →  body = "hello", Content-Length: 5
+```
+
+### Stage 5 — Read headers
+
+`User-Agent` header → return it as the response body on `/user-agent`.
+
+### Stage 6 — Concurrent connections
+
+```csharp
+Socket client = server.AcceptSocket();
+Task.Run(() => { using (client) Handle(client); }); // Task.Run allows to handle multiple clients concurrently
+```
+
+### Stage 7 — Return a file
+
+Access file via `string[] args` `--directory` flag.
+
+```
+GET /files/notes.txt  →  read file, return as application/octet-stream
+```
+
+### Stage 8 — Read request body
+
+```
+POST /files/notes.txt  →  write request body to disk, return 201
+```
+
+### Stage 9 — Compression headers
+
+Check `Accept-Encoding: gzip`.
+
+Return `Content-Encoding: gzip` in the response if found in request.
+
+### Stage 10 — Gzip compression
+
+```csharp
+byte[] headers = Encoding.UTF8.GetBytes(headerStr);
+return [.. headers, .. compressedBody];
+```
+
+`Content-Length` must reflect the compressed byte count, not the original string length.
+
+### Stage 11 — Persistent connections
+
+```csharp
+while (true) // Allows to handle multiple requests over the same connection (persistent connection)
+{
+    int bytes = socket.Receive(buffer);
+    if (bytes == 0) // Close the connection if nothing is received
+    {
+        yield break;
+    }
+    
+    yield return Request.ParseFromString(...);
+}
+```
+
+### Stage 12 — Connection closure
+
+```csharp
+if (response.Connection == "close")
+{
+    break;
+}
+```
+
+---
+
+## Architecture
+
+```
+Program.cs       →  TcpListener loop, Task.Run per client
+Handler.cs       →  ReceiveRequest (socket loop) + HandleMultiple (routing)
+Request.cs       →  ParseFromString (raw string → typed object)
+Response.cs      →  Factory methods per route + ToBytes() for serialization
+```
+
+## Conclusion
+ 
+| Description | Skill |
+|---|---|
+| Parse raw HTTP/1.1 bytes, route requests, and serialize responses. | Protocol implementation |
+| Stream requests across a persistent connection using `Task.Run`, `while(true)` and `yield return`. | Iterators |
+| Unit test Request, Handler and Response logic. | Testability |

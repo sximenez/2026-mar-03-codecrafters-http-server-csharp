@@ -19,12 +19,7 @@ namespace codecrafters_http_server.tests
             // Assert
             Assert.Equal(200, response.StatusCode);
             Assert.Equal("OK", response.StatusMessage);
-            Assert.Equal("TestAgent/1.0", response.UserAgent);
-            Assert.Equal("application/json", response.ContentType);
-            Assert.Equal("18", response.ContentLength);
-            Assert.Equal("gzip, deflate", response.ContentEncoding);
             Assert.Equal("keep-alive", response.Connection);
-            Assert.Equal("{\"key\":\"value\"}", response.Body);
         }
 
         [Fact]

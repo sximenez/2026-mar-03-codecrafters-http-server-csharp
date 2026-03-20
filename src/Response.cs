@@ -34,10 +34,6 @@ namespace codecrafters_http_server.src
             {
                 StatusCode = 201,
                 StatusMessage = "Created",
-                UserAgent = request.UserAgent,
-                ContentType = request.ContentType,
-                ContentLength = request.ContentLength,
-                ContentEncoding = request.AcceptEncoding,
                 Connection = request.Connection,
                 Body = request.Body
             };
@@ -49,12 +45,7 @@ namespace codecrafters_http_server.src
             {
                 StatusCode = 404,
                 StatusMessage = "Not Found",
-                UserAgent = request.UserAgent,
-                ContentType = request.ContentType,
-                ContentLength = request.ContentLength,
-                ContentEncoding = request.AcceptEncoding,
-                Connection = request.Connection,
-                Body = request.Body
+                Connection = request.Connection
             };
         }
 
@@ -95,7 +86,6 @@ namespace codecrafters_http_server.src
                 UserAgent = request.UserAgent,
                 ContentType = "text/plain",
                 ContentLength = request.UserAgent.Length.ToString(),
-                ContentEncoding = string.Empty,
                 Connection = request.Connection,
                 Body = request.UserAgent
             };
@@ -114,10 +104,8 @@ namespace codecrafters_http_server.src
             {
                 StatusCode = 200,
                 StatusMessage = "OK",
-                UserAgent = request.UserAgent,
                 ContentType = "application/octet-stream",
                 ContentLength = content.Length.ToString(),
-                ContentEncoding = request.AcceptEncoding,
                 Connection = request.Connection,
                 Body = content
             };
@@ -151,30 +139,42 @@ namespace codecrafters_http_server.src
 
         public byte[] ToBytes()
         {
-            var sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder();
             sb.Append($"{Version} {StatusCode} {StatusMessage}\r\n");
 
             if (!string.IsNullOrEmpty(ContentType))
+            {
                 sb.Append($"Content-Type: {ContentType}\r\n");
+            }
 
             if (!string.IsNullOrEmpty(ContentEncoding))
+            {
                 sb.Append($"Content-Encoding: {ContentEncoding}\r\n");
+            }
 
             if (!string.IsNullOrEmpty(ContentLength))
+            {
                 sb.Append($"Content-Length: {ContentLength}\r\n");
+            }
 
             if (!string.IsNullOrEmpty(Connection))
+            {
                 sb.Append($"Connection: {Connection}\r\n");
+            }
 
             sb.Append("\r\n");
 
             byte[] headerBytes = Encoding.UTF8.GetBytes(sb.ToString());
 
             if (BodyBytes != null)
+            {
                 return headerBytes.Concat(BodyBytes).ToArray();
+            }
 
             if (!string.IsNullOrEmpty(Body))
+            {
                 return headerBytes.Concat(Encoding.UTF8.GetBytes(Body)).ToArray();
+            }
 
             return headerBytes;
         }

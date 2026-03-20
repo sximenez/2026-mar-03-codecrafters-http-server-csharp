@@ -10,9 +10,7 @@ namespace codecrafters_http_server.src
             foreach (Request request in ReceiveRequest(socket))
             {
                 Response response = HandleSingle(request, args);
-
-                byte[] responseBytes = response.ToBytes();
-                SendResponse(socket, responseBytes);
+                SendResponse(socket, response.ToBytes());
 
                 if (response.Connection == "close")
                 {
@@ -36,14 +34,6 @@ namespace codecrafters_http_server.src
                 { } x when request.Verb == "POST" && x.StartsWith("/files/") => Response.BodyText(request, dir),
                 _ => Response.NotFound(request)
             };
-        }
-
-        internal static IEnumerable<Request> ParseRequest(string raw)
-        {
-            foreach (string chunk in raw.Split(new string[] { "\r\n\r\n" }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                yield return Request.ParseFromString(chunk);
-            }
         }
 
         private static IEnumerable<Request> ReceiveRequest(Socket socket)
