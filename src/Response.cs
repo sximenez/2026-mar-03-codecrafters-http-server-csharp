@@ -14,6 +14,7 @@ namespace codecrafters_http_server.src
         public string ContentEncoding { get; private set; } = string.Empty;
         public string Connection { get; private set; } = string.Empty;
         public string Body { get; private set; } = string.Empty;
+        public byte[]? BodyBytes { get; private set; } = null;
 
         private Response() { }
 
@@ -66,17 +67,25 @@ namespace codecrafters_http_server.src
         {
             if (request.AcceptEncoding.Contains("gzip"))
             {
-                message = CompressResponse(message);
+                byte[] compressed = CompressResponse(message);
+                return new Response
+                {
+                    StatusCode = 200,
+                    StatusMessage = "OK",
+                    ContentType = "text/plain",
+                    ContentEncoding = "gzip",
+                    ContentLength = compressed.Length.ToString(),
+                    Connection = request.Connection,
+                    BodyBytes = compressed
+                };
             }
 
             return new Response
             {
                 StatusCode = 200,
                 StatusMessage = "OK",
-                UserAgent = request.UserAgent,
                 ContentType = "text/plain",
                 ContentLength = message.Length.ToString(),
-                ContentEncoding = request.AcceptEncoding,
                 Connection = request.Connection,
                 Body = message
             };
