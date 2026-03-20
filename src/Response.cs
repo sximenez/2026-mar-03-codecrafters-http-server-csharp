@@ -66,7 +66,7 @@ namespace codecrafters_http_server.src
         {
             if (request.AcceptEncoding.Contains("gzip"))
             {
-                message = Convert.ToBase64String(CompressResponse(message));
+                message = CompressResponse(message);
             }
 
             return new Response

@@ -58,7 +58,8 @@ namespace codecrafters_http_server.src
                     yield break;
                 }
 
-                ParseRequest(Encoding.UTF8.GetString(buffer, 0, bytes));
+                string raw = Encoding.UTF8.GetString(buffer, 0, bytes);
+                yield return Request.ParseFromString(raw);
             }
         }
 
