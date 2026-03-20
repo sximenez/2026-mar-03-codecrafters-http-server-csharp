@@ -33,7 +33,7 @@ namespace codecrafters_http_server.tests
             string[] args = new string[] { };
 
             // Act
-            Response response = Handler.Handle((request, args));
+            Response response = Handler.HandleSingle(request, args);
 
             // Assert
             Assert.Equal(200, response.StatusCode);
@@ -48,7 +48,7 @@ namespace codecrafters_http_server.tests
             string[] args = new string[] { };
 
             // Act
-            Response response = Handler.Handle((request, args));
+            Response response = Handler.HandleSingle(request, args);
 
             // Assert
             Assert.Equal(404, response.StatusCode);
@@ -63,7 +63,7 @@ namespace codecrafters_http_server.tests
             string[] args = new string[] { };
 
             // Act
-            Response response = Handler.Handle((request, args));
+            Response response = Handler.HandleSingle(request, args);
 
             // Assert
             Assert.Equal(200, response.StatusCode);
@@ -79,7 +79,7 @@ namespace codecrafters_http_server.tests
             string[] args = new string[] { };
 
             // Act
-            Response response = Handler.Handle((request, args));
+            Response response = Handler.HandleSingle(request, args);
 
             // Assert
             Assert.Equal(200, response.StatusCode);
@@ -94,7 +94,7 @@ namespace codecrafters_http_server.tests
             Request request = Request.ParseFromString(_requestStr.Replace("/ ", "/user-agent "));
             string[] args = new string[] { };
             // Act
-            Response response = Handler.Handle((request, args));
+            Response response = Handler.HandleSingle(request, args);
             // Assert
             Assert.Equal(200, response.StatusCode);
             Assert.Equal("OK", response.StatusMessage);
@@ -112,7 +112,7 @@ namespace codecrafters_http_server.tests
             using (var tempFile = new TempFile(fullPath, "This is a test file."))
             {
                 // Act
-                Response response = Handler.Handle((request, args));
+                Response response = Handler.HandleSingle(request, args);
 
                 // Assert
                 Assert.Equal(200, response.StatusCode);
@@ -129,7 +129,7 @@ namespace codecrafters_http_server.tests
             string[] args = new string[] { "--directory", Path.GetTempPath() };
 
             // Act
-            Response response = Handler.Handle((request, args));
+            Response response = Handler.HandleSingle(request, args);
 
             string fullPath = Path.Combine(args[1], request.Path.Substring(7));
             using (var tempFile = new TempFile(fullPath, ""))
@@ -139,6 +139,18 @@ namespace codecrafters_http_server.tests
                 Assert.Equal("Created", response.StatusMessage);
                 Assert.Equal("This is a test body.", response.Body);
             }
+        }
+
+        [Fact]
+        public void ParseRequests_ShouldReturnOneRequestPerChunk()
+        {
+            string raw = _requestStr.Replace("/ ", "/echo/hello ") + _requestStr.Replace("/ ", "/user-agent ");
+
+            List<Request> requests = Handler.ParseRequest(raw).ToList();
+
+            Assert.Equal(2, requests.Count);
+            Assert.Equal("/echo/hello", requests[0].Path);
+            Assert.Equal("/user-agent", requests[1].Path);
         }
     }
 }

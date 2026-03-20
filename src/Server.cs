@@ -6,6 +6,8 @@ using Xunit.Internal;
 
 namespace codecrafters_http_server.src
 {
+    [Obsolete("Initial reasoning for reference, prior to refactoring.")]
+
     public class Server
     {
         public readonly TcpListener _listener;

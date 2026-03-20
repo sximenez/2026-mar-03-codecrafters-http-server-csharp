@@ -5,11 +5,11 @@ namespace codecrafters_http_server.src
 {
     internal class Handler
     {
-        public static void Handle(Socket socket, string[] args)
+        public static void HandleMultiple(Socket socket, string[] args)
         {
             foreach (Request request in ReceiveRequest(socket))
             {
-                Response response = Handle((request, args));
+                Response response = HandleSingle(request, args);
 
                 byte[] responseBytes = Encoding.UTF8.GetBytes(response.ToString()!);
                 SendResponse(socket, responseBytes);
@@ -21,21 +21,29 @@ namespace codecrafters_http_server.src
             }
         }
 
-        internal static Response Handle((Request request, string[] args) data)
+        internal static Response HandleSingle(Request request, string[] args)
         {
-            Console.WriteLine(data.request);
+            Console.WriteLine(request);
 
-            string dir = ExtractArgument(data.args, "--directory");
+            string dir = ExtractArgument(args, "--directory");
 
-            return data.request.Path switch
+            return request.Path switch
             {
-                "/" => Response.Ok(data.request),
-                { } x when x.StartsWith("/echo/") => Response.Echo(data.request, x.Substring(6)),
-                { } x when x.StartsWith("/user-agent") => Response.User(data.request),
-                { } x when data.request.Verb == "GET" && x.StartsWith("/files/") => Response.Files(data.request, dir),
-                { } x when data.request.Verb == "POST" && x.StartsWith("/files/") => Response.BodyText(data.request, dir),
-                _ => Response.NotFound(data.request)
+                "/" => Response.Ok(request),
+                { } x when x.StartsWith("/echo/") => Response.Echo(request, x.Substring(6)),
+                { } x when x.StartsWith("/user-agent") => Response.User(request),
+                { } x when request.Verb == "GET" && x.StartsWith("/files/") => Response.Files(request, dir),
+                { } x when request.Verb == "POST" && x.StartsWith("/files/") => Response.BodyText(request, dir),
+                _ => Response.NotFound(request)
             };
+        }
+
+        internal static IEnumerable<Request> ParseRequest(string raw)
+        {
+            foreach (string chunk in raw.Split(new string[] { "\r\n\r\n" }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                yield return Request.ParseFromString(chunk);
+            }
         }
 
         private static IEnumerable<Request> ReceiveRequest(Socket socket)
@@ -44,7 +52,13 @@ namespace codecrafters_http_server.src
             {
                 byte[] buffer = new byte[1024];
                 int bytes = socket.Receive(buffer);
-                yield return Request.ParseFromString(Encoding.UTF8.GetString(buffer, 0, bytes));
+
+                if (bytes == 0)
+                {
+                    yield break;
+                }
+
+                ParseRequest(Encoding.UTF8.GetString(buffer, 0, bytes));
             }
         }
 

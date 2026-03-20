@@ -23,17 +23,12 @@ namespace codecrafters_http_server
                     {
                         using (client)
                         {
-                            Handler.Handle(client, args);
+                            Handler.HandleMultiple(client, args);
                         }
                     }
                     catch (Exception ex)
                     {
                         Console.WriteLine($"Error handling client: {ex.Message}");
-                    }
-                    finally
-                    {
-                        client.Close();
-                        Console.WriteLine("Client disconnected...");
                     }
                 });
             }
