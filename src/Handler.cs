@@ -11,7 +11,7 @@ namespace codecrafters_http_server.src
             {
                 Response response = HandleSingle(request, args);
 
-                byte[] responseBytes = Encoding.UTF8.GetBytes(response.ToString()!);
+                byte[] responseBytes = response.ToBytes();
                 SendResponse(socket, responseBytes);
 
                 if (response.Connection == "close")

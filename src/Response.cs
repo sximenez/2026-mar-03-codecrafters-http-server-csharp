@@ -149,13 +149,16 @@ namespace codecrafters_http_server.src
             }
         }
 
-        public override string ToString()
+        public byte[] ToBytes()
         {
             var sb = new StringBuilder();
             sb.Append($"{Version} {StatusCode} {StatusMessage}\r\n");
 
             if (!string.IsNullOrEmpty(ContentType))
                 sb.Append($"Content-Type: {ContentType}\r\n");
+
+            if (!string.IsNullOrEmpty(ContentEncoding))
+                sb.Append($"Content-Encoding: {ContentEncoding}\r\n");
 
             if (!string.IsNullOrEmpty(ContentLength))
                 sb.Append($"Content-Length: {ContentLength}\r\n");
@@ -165,10 +168,15 @@ namespace codecrafters_http_server.src
 
             sb.Append("\r\n");
 
-            if (!string.IsNullOrEmpty(Body))
-                sb.Append(Body);
+            byte[] headerBytes = Encoding.UTF8.GetBytes(sb.ToString());
 
-            return sb.ToString();
+            if (BodyBytes != null)
+                return headerBytes.Concat(BodyBytes).ToArray();
+
+            if (!string.IsNullOrEmpty(Body))
+                return headerBytes.Concat(Encoding.UTF8.GetBytes(Body)).ToArray();
+
+            return headerBytes;
         }
     }
 }
