@@ -153,5 +153,27 @@ namespace codecrafters_http_server.src
                 return ms.ToArray();
             }
         }
+
+        public override string ToString()
+        {
+            var sb = new StringBuilder();
+            sb.Append($"{Version} {StatusCode} {StatusMessage}\r\n");
+
+            if (!string.IsNullOrEmpty(ContentType))
+                sb.Append($"Content-Type: {ContentType}\r\n");
+
+            if (!string.IsNullOrEmpty(ContentLength))
+                sb.Append($"Content-Length: {ContentLength}\r\n");
+
+            if (!string.IsNullOrEmpty(Connection))
+                sb.Append($"Connection: {Connection}\r\n");
+
+            sb.Append("\r\n");
+
+            if (!string.IsNullOrEmpty(Body))
+                sb.Append(Body);
+
+            return sb.ToString();
+        }
     }
 }
