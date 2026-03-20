@@ -24,12 +24,7 @@ namespace codecrafters_http_server.src
             {
                 StatusCode = 200,
                 StatusMessage = "OK",
-                UserAgent = request.UserAgent,
-                ContentType = request.ContentType,
-                ContentLength = request.ContentLength,
-                ContentEncoding = request.AcceptEncoding,
-                Connection = request.Connection,
-                Body = request.Body
+                Connection = request.Connection
             };
         }
 
@@ -101,7 +96,7 @@ namespace codecrafters_http_server.src
                 ContentType = "text/plain",
                 ContentLength = request.UserAgent.Length.ToString(),
                 ContentEncoding = string.Empty,
-                Connection = string.Empty,
+                Connection = request.Connection,
                 Body = request.UserAgent
             };
         }
